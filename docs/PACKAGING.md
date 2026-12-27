@@ -22,18 +22,20 @@ Every tagged GitHub Release (`v*`) publishes reproducible, signed binaries, nati
 Verify checksums, keyless OIDC Cosign signatures, and SLSA build provenance from [GitHub Releases](https://github.com/HusX99/vibe-slayer/releases):
 
 ```bash
-# Verify archive checksums
-sha256sum --ignore-missing -c SHA256SUMS.txt
+VER="2.9.2"
+
+# Verify archive checksums (Linux or macOS)
+if command -v sha256sum >/dev/null; then sha256sum --ignore-missing -c "SHA256SUMS.txt"; else shasum -a 256 --ignore-missing -c "SHA256SUMS.txt"; fi
 
 # Verify keyless OIDC Cosign signature on SHA256SUMS.txt
 cosign verify-blob \
-  --bundle SHA256SUMS.txt.sigstore.json \
+  --bundle "SHA256SUMS.txt.sigstore.json" \
   --certificate-identity-regexp '^https://github\.com/HusX99/vibe-slayer/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-  SHA256SUMS.txt
+  "SHA256SUMS.txt"
 
 # Verify GitHub SLSA build provenance attestation
-gh attestation verify ./vibe-slayer-v2.9.2-x86_64-unknown-linux-musl.tar.gz --repo HusX99/vibe-slayer
+gh attestation verify "./vibe-slayer-v${VER}-x86_64-unknown-linux-musl.tar.gz" --repo "HusX99/vibe-slayer"
 ```
 
 ## Install by platform
@@ -68,7 +70,7 @@ vibe-slayer --version
 Install the prebuilt package from the AUR (`packaging/aur/PKGBUILD` is synced from `SHA256SUMS.txt` on release):
 
 ```bash
-yay -S vibe-slayer-bin
+yay -S "vibe-slayer-bin"
 ```
 
 To build locally from the PKGBUILD template:
@@ -84,8 +86,8 @@ makepkg -si
 Formula template: [`packaging/homebrew/vibe-slayer.rb`](../packaging/homebrew/vibe-slayer.rb).
 
 ```bash
-brew tap HusX99/tap
-brew install HusX99/tap/vibe-slayer
+brew tap "HusX99/tap"
+brew install "HusX99/tap/vibe-slayer"
 vibe-slayer --version
 ```
 
@@ -94,20 +96,16 @@ vibe-slayer --version
 Uses the root [`flake.nix`](../flake.nix):
 
 ```bash
-nix run github:HusX99/vibe-slayer -- demo
-nix profile install github:HusX99/vibe-slayer
+nix run "github:HusX99/vibe-slayer" -- demo
+nix profile install "github:HusX99/vibe-slayer"
 ```
 
 ### Rust (`crates.io` & `cargo-binstall`)
 
 ```bash
-cargo binstall vibeslayer-core
-```
-
-Or compile from `crates.io`:
-
-```bash
-cargo install --locked vibeslayer-core
+# Prebuilt binary via cargo-binstall, or compile from crates.io
+cargo binstall "vibeslayer-core"
+cargo install --locked "vibeslayer-core"
 ```
 
 ### Build from source (Git)
@@ -125,8 +123,8 @@ On Linux with `gcc`, run `make -C vibeslayer-native-core all` to also build the 
 ### Node.js SDKs (`npm`)
 
 ```bash
-npm install vibeslayer-suite
-npm install vibeslayer-policy-kit
+npm install "vibeslayer-suite"
+npm install "vibeslayer-policy-kit"
 ```
 
 ### Windows (WinGet & Scoop)
@@ -134,21 +132,21 @@ npm install vibeslayer-policy-kit
 Install with Windows Package Manager (`winget`):
 
 ```powershell
-winget install HusX99.VibeSlayer
+winget install --id "HusX99.VibeSlayer"
 vibe-slayer --version
 ```
 
 Or via Scoop ([`packaging/scoop/vibe-slayer.json`](../packaging/scoop/vibe-slayer.json)):
 
 ```powershell
-scoop bucket add husx99 "https://github.com/HusX99/scoop-bucket"
+scoop bucket add "husx99" "https://github.com/HusX99/scoop-bucket"
 scoop install "husx99/vibe-slayer"
 vibe-slayer --version
 ```
 
 ### Docker / OCI & `systemd`
 
-The distroless OCI image includes a built-in zero-dependency loopback health probe (`vibe-slayer doctor --probe auto`, resolving `VS_HEALTH_PROBE` or `VS_BIND` and defaulting to `127.0.0.1:8080`):
+The distroless OCI image includes a built-in zero-dependency loopback health probe (`vibe-slayer doctor --probe auto`—see [CLI & Configuration](./cli-and-configuration.md#key-generation--diagnostics-keygen-and-doctor)):
 
 ```bash
 docker run --rm "ghcr.io/husx99/vibe-slayer:latest" --version

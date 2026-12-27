@@ -28,17 +28,7 @@ This page explains how VibeSlayer (`v2.9.2`) handles cryptography, what issues a
 
 ## Verifying official releases
 
-Every GitHub Release ships `SHA256SUMS.txt`, a keyless OIDC Cosign bundle (`SHA256SUMS.txt.sigstore.json`), a CycloneDX SBOM (`vibe-slayer-sbom.cdx.json`), and GitHub SLSA build provenance attestations:
-
-```bash
-sha256sum --ignore-missing -c SHA256SUMS.txt
-cosign verify-blob \
-  --bundle SHA256SUMS.txt.sigstore.json \
-  --certificate-identity-regexp '^https://github\.com/HusX99/vibe-slayer/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' \
-  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-  SHA256SUMS.txt
-gh attestation verify ./vibe-slayer-v2.9.2-x86_64-unknown-linux-musl.tar.gz --repo HusX99/vibe-slayer
-```
+Every GitHub Release ships `SHA256SUMS.txt`, a keyless OIDC Cosign bundle (`SHA256SUMS.txt.sigstore.json`), a CycloneDX SBOM (`vibe-slayer-sbom.cdx.json`), and GitHub SLSA build provenance attestations. See [Packaging & Verification](docs/PACKAGING.md#verify-downloads--provenance) for full verification commands.
 
 ## Reporting a vulnerability & response SLA
 

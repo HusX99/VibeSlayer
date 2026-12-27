@@ -66,7 +66,7 @@ vibe-slayer scan <PATH> [--format <text|json|sarif>] [--json]
 vibe-slayer audit-ux [PATH] [--strict] [--format <text|json|sarif>] [--json]
 ```
 
-`audit-ux` checks for blocking cursor prompts on page switches, missing cross-route session persistence, messy `/index.html` links, tablet/mobile hero contrast issues, and `.vsweb` `SHELL_CSP` readiness rules (inline scripts/handlers, external script/style origins, and meta CSP conflicts). Both `scan` and `audit-ux` emit OASIS SARIF 2.1.0 with `--format sarif` for GitHub Code Scanning; `--strict` returns a non-zero exit code on warnings in CI.
+`audit-ux` runs the 5 UX and `.vsweb` `SHELL_CSP` checks detailed in [Websites & Web Components](./web-and-web-components.md#3-silent-human-ux--csp-auditing-audit-ux). Both `scan` and `audit-ux` emit OASIS SARIF 2.1.0 with `--format sarif` for GitHub Code Scanning; `--strict` returns a non-zero exit code on warnings in CI.
 
 ## Streaming file vaults (`vault`)
 
@@ -137,7 +137,7 @@ vibe-slayer serve <BUNDLE.vsweb> [OPTIONS]
 | `--no-spa-fallback` | off | Return `404` on unknown routes instead of serving the SPA bootstrap shell |
 | `--mode <MODE>` | `observe` | Non-blocking guard mode (`off` or `observe`) |
 | `--trust-proxy <CIDR>` | none | Repeatable trusted reverse-proxy IP range (CIDR) for `X-Forwarded-For` rate limiting |
-| `--require-veilbreak-key <SECRET>` | none | Require valid `X-VeilBreak-Verified` (`VB_VERIFIED_V1`) MAC on sensitive fetch routes (`POST /__vibeslayer/lease` and `GET /assets/*`) while keeping `/`, `/__vibeslayer/loader.js`, `/healthz`, and SPA shell routes reachable for VeilBreak gate injection (>= 32 UTF-8 bytes; prefer `VS_VEILBREAK_KEY` env var over CLI argv) |
+| `--require-veilbreak-key <SECRET>` | none | Require valid `X-VeilBreak-Verified` (`VB_VERIFIED_V1`) MAC on sensitive lease/asset routes (`>= 32` UTF-8 bytes; prefer `VS_VEILBREAK_KEY` env var; see [Deployment & Proxies](./deployment-and-security-proxies.md#1-recommended-production-stack) for exempt shell routes) |
 | `--public-meta` | off | Explicit opt-in: render allowlisted public `<head>` metadata embedded during `website --public-meta` |
 | `--public-assets <PATH>` | none | Explicit opt-in (repeatable): serve allowlisted non-code bundle assets unencrypted at `/<path>` |
 
@@ -188,7 +188,7 @@ vibe-slayer serve-3d <GLB_OR_DIR> [OPTIONS]
 | `--max-sphere-coverage <FLOAT>` | `0.35` | Max fraction of 192 view-sphere bins per session (slows 3D reconstruction) |
 | `--disable-perturbation` | off | Turn off subtle camera jitter (used to disrupt 3D reconstruction tools) |
 | `--trust-proxy <CIDR>` | none | Repeatable trusted reverse-proxy IP range (CIDR), for example `10.0.0.0/8` |
-| `--require-veilbreak-key <SECRET>` | none | Require valid `X-VeilBreak-Verified` (`VB_VERIFIED_V1`) MAC on protected 3D API routes (exempting `/healthz`, `/v1/embed/vs-3d-viewer.js`, `/v1/models/{id}/poster`, and CORS `OPTIONS` preflight; >= 32 UTF-8 bytes; prefer `VS_VEILBREAK_KEY` env var over CLI argv) |
+| `--require-veilbreak-key <SECRET>` | none | Require valid `X-VeilBreak-Verified` (`VB_VERIFIED_V1`) MAC on protected 3D API routes (`>= 32` UTF-8 bytes; prefer `VS_VEILBREAK_KEY` env var; see [Deployment & Proxies](./deployment-and-security-proxies.md#1-recommended-production-stack) for exempt poster/embed routes) |
 | `--jpeg-quality <60..95>` | `84` | Rendered frame JPEG quality |
 | `--audit-log <PATH>` | none | Append-only `0600` JSONL audit log mapping `buyer_id_hex <-> sub` on every 3D session |
 

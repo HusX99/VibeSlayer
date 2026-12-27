@@ -484,7 +484,27 @@ test("Workspace manifests, Dockerfiles, flake.nix, JS SDKs, and CHANGELOG stay i
   assert.ok(read("docker-compose.yml").includes(`VIBESLAYER_VERSION:-v${ver}`), "docker-compose.yml version drift");
   assert.ok(read("vibeslayer-policy-kit/src/index.js").includes(`VERSION: "${ver}"`), "vibeslayer-policy-kit/src/index.js version drift");
   assert.ok(read("vibeslayer-suite/src/core/authority.js").includes(`VERSION: "${ver}"`), "vibeslayer-suite/src/core/authority.js version drift");
-  assert.ok(read("SECURITY.md").includes(`v${ver}`), "SECURITY.md version drift");
+  const escapedVer = ver.replace(/\./g, "\\.");
+  const exactDocVerRe = new RegExp(`\\(\`v${escapedVer}\`\\)`);
+  assert.match(read("SECURITY.md"), exactDocVerRe, "SECURITY.md version drift");
+  assert.doesNotMatch(`(\`v${ver}0\`)`, exactDocVerRe, "SECURITY.md version matcher must reject prefix-only matches");
+  assert.match(read("docs/cli-and-configuration.md"), exactDocVerRe, "docs/cli-and-configuration.md version drift");
+  for (const pkgReadme of [
+    "vibeslayer-native-core/README.md",
+    "vibeslayer-suite/README.md",
+    "vibeslayer-policy-kit/README.md",
+  ]) {
+    assert.match(read(pkgReadme), exactDocVerRe, `${pkgReadme} version drift`);
+  }
+  const pkgDoc = read("docs/PACKAGING.md");
+  const pkgVerMatches = [...pkgDoc.matchAll(/^VER="([0-9]+\.[0-9]+\.[0-9]+)"$/gm)];
+  assert.ok(pkgVerMatches.length >= 1, "docs/PACKAGING.md must pin VER in verification snippet");
+  for (const m of pkgVerMatches) {
+    assert.equal(m[1], ver, `docs/PACKAGING.md VER="${m[1]}" drifts from ${ver}`);
+  }
+  for (const m of pkgDoc.matchAll(/vibe-slayer-v([0-9]+\.[0-9]+\.[0-9]+)-/g)) {
+    assert.equal(m[1], ver, `docs/PACKAGING.md hardcoded archive version ${m[1]} drifts from ${ver}`);
+  }
   const versionBadge = read("assets/badges/version.svg");
   assert.ok(
     versionBadge.includes(`aria-label="version: ${ver}"`) && versionBadge.includes(`>${ver}</text>`),
@@ -556,7 +576,7 @@ test("Packaging templates, systemd unit, benchmark harness, OSS trust baseline, 
 
   const secDoc = read("SECURITY.md");
   assert.match(secDoc, /72 hours/i, "SECURITY.md must publish a vulnerability response SLA");
-  assert.ok(secDoc.includes("cosign verify-blob") && secDoc.includes("gh attestation verify"), "SECURITY.md must include release verification commands");
+  assert.ok(secDoc.includes("docs/PACKAGING.md#verify-downloads--provenance"), "SECURITY.md must link to canonical release verification commands in docs/PACKAGING.md");
 
   const scorecard = read(".github/workflows/scorecard.yml");
   assert.match(scorecard, /ossf\/scorecard-action@[0-9a-f]{40}/);
@@ -628,7 +648,37 @@ test("Agent Skill conforms to agentskills.io specification and README exposes on
     assert.ok(readme.includes(`assets/badges/${badge}`), `README.md missing assets/badges/${badge}`);
   }
   assert.match(readme, /^## AI Agent Skill$/m);
-  assert.ok(readme.includes("npx skills add HusX99/vibe-slayer"));
+  assert.match(readme, /npx skills add (?:"HusX99\/vibe-slayer"|HusX99\/vibe-slayer)(?:\s|$)/);
+  const assertCleanFencedCodeBlocks = (relPath, md) => {
+    let fenceChar = null;
+    let fenceLen = 0;
+    const lines = md.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!fenceChar) {
+        const open = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+        if (!open) continue;
+        const ch = open[1][0];
+        const info = open[2];
+        if (ch === "`" && info.includes("`")) continue;
+        const lang = info.trim().split(/\s+/)[0] || "";
+        assert.match(lang, /^[a-z0-9][a-z0-9_+-]*$/i, `${relPath}:${i + 1} opening fenced code block must declare a valid language`);
+        fenceChar = ch;
+        fenceLen = open[1].length;
+      } else {
+        const close = line.match(/^\s*(`{3,}|~{3,})\s*$/);
+        if (close && close[1][0] === fenceChar && close[1].length >= fenceLen) {
+          fenceChar = null;
+          fenceLen = 0;
+        }
+      }
+    }
+    assert.equal(fenceChar, null, `${relPath} has an unclosed fenced code block`);
+  };
+  const docFiles = fs.readdirSync(path.join(ROOT, "docs")).filter((f) => f.endsWith(".md")).map((f) => path.join("docs", f));
+  for (const relPath of ["README.md", ...docFiles]) {
+    assertCleanFencedCodeBlocks(relPath, read(relPath));
+  }
   assert.ok(readme.includes("https://skills.sh/husx99/vibe-slayer/vibe-slayer"));
   assert.ok(readme.includes("(skills/vibe-slayer/SKILL.md)"));
 });

@@ -50,21 +50,17 @@ Shipping a standard web app, AI model, or compiled binary hands every user—and
 
 </summary>
 
-Install the prebuilt CLI:
+Install the prebuilt CLI and run the built-in self-test (changes no files):
 
 ```bash
 # Linux (x86_64 / arm64) & macOS (Apple Silicon)
 curl -fsSL "https://vibeslayer.temperature0.org/install" | sh
+vibe-slayer demo
 ```
 
 ```powershell
 # Windows (PowerShell)
 irm "https://vibeslayer.temperature0.org/install.ps1" | iex
-```
-
-Run the built-in self-test (changes no files):
-
-```bash
 vibe-slayer demo
 ```
 
@@ -82,7 +78,7 @@ vibe-slayer keygen -o "./vault.key"
 vibe-slayer vault seal "./my-asset.bin" -o "./my-asset.vsp3" --key-file "./vault.key" --asset-id "asset-v1"
 ```
 
-> **Tip:** Prefer plain English? Run `vibe-slayer explain "protect website ./dist"` to preview exact commands without touching files. Need Docker, Homebrew, Scoop, WinGet, AUR, `.deb`/`.rpm`/`.apk`, or source builds? See [Packaging Guide](docs/PACKAGING.md).
+> **Tip:** Prefer plain English? Run `vibe-slayer explain "protect website ./dist"` to preview exact commands without touching files.
 
 </details>
 
@@ -101,11 +97,6 @@ vibe-slayer vault seal "./my-asset.bin" -o "./my-asset.vsp3" --key-file "./vault
   </picture>
 </p>
 
-- **Encrypted web bundles:** Pack front-end builds into a sealed archive unlocked per session, with built-in UX auditing (`audit-ux`) to catch blocking popups, broken routes, and low contrast before deploy.
-- **Constant-memory streaming vaults:** Encrypt multi-GB models, binaries, and archives at `> 1 GiB/s` with no plaintext headers, backed by Rust, Go, C99, and Node.js SDKs.
-- **Server-side logic & 3D streaming:** Keep private business formulas and raw 3D models on your server, streaming only rendered frames stamped with invisible forensic leak watermarks.
-- **Repo secret scanning & health checks:** Catch hardcoded credentials before you push (`scan`, with GitHub Code Scanning / SARIF output) and run built-in container health checks (`doctor --probe`) from the same single binary.
-
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/vibeslayer-arch-dark.svg" />
@@ -113,6 +104,8 @@ vibe-slayer vault seal "./my-asset.bin" -o "./my-asset.vsp3" --key-file "./vault
     <img src="assets/vibeslayer-arch-light.svg" alt="VibeSlayer Architecture: Build and Seal, Trusted Server, Trust Boundary, and Client execution" width="100%" />
   </picture>
 </p>
+
+The same single binary also includes pre-deploy UX/CSP auditing (`audit-ux`), read-only secret scanning (`scan --format sarif`), and distroless container health checks (`doctor --probe`).
 
 </details>
 
@@ -173,7 +166,7 @@ Use VibeSlayer standalone, or pair it with VeilBreak and ProxySnare for full edg
 Install the VibeSlayer ecosystem skill for Claude Code, Cursor, Codex, Copilot, or Antigravity:
 
 ```bash
-npx skills add HusX99/vibe-slayer
+npx skills add "HusX99/vibe-slayer"
 ```
 
 [View on skills.sh](https://skills.sh/husx99/vibe-slayer/vibe-slayer) &nbsp;&bull;&nbsp; [Skill Source](skills/vibe-slayer/SKILL.md) &nbsp;&bull;&nbsp; Built-in stdio MCP server: [`vibe-slayer mcp`](docs/cli-and-configuration.md#mcp-server-mcp)

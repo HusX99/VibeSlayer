@@ -1,6 +1,6 @@
 # 3D Streaming & Leak Tracing
 
-[Back to README](../README.md) | [Beginner's Guide](./getting-started-beginners.md) | [CLI & Configuration](./cli-and-configuration.md) | [Websites & Web Components](./web-and-web-components.md) | [Threat Model](./threat-model-and-benchmarks.md)
+[Back to README](../README.md) | [Beginner's Guide](./getting-started-beginners.md) | [CLI & Configuration](./cli-and-configuration.md) | [Websites & Web Components](./web-and-web-components.md) | [Deployment & Proxies](./deployment-and-security-proxies.md) | [Threat Model](./threat-model-and-benchmarks.md)
 
 Normal 3D web viewers send raw `.glb` or `.gltf` files straight to the browser. Anyone with DevTools or a short script can pull the mesh, UVs, and textures out of WebGL memory in seconds.
 
@@ -32,12 +32,12 @@ How `serve-3d` protects your models:
 
 ```bash
 # Serve a single .glb file (or pass a directory of .glb files for multi-SKU catalogs)
-vibe-slayer serve-3d ./models/ \
-  --bind 127.0.0.1:8090 \
-  --key-out ./watermark.key \
+vibe-slayer serve-3d "./models/" \
+  --bind "127.0.0.1:8090" \
+  --key-out "./watermark.key" \
   --allow-origin "https://shop.example.com" \
   --frame-ancestors "'self' https://shop.example.com" \
-  --jpeg-quality 84
+  --jpeg-quality "84"
 ```
 
 Keep `./watermark.key` (`0600`) private on your server. You will use the same key later with `trace-3d` if a screenshot leaks.
@@ -48,26 +48,28 @@ Pass a separate `--auth-key-file` so every viewing session is tied to an authent
 
 ```bash
 # Create an auth signing key once (0600, fails if it already exists)
-vibe-slayer keygen -o ./auth.key
+vibe-slayer keygen -o "./auth.key"
 
 # Start serve-3d with token enforcement and forensic attribution log
-vibe-slayer serve-3d ./models/ \
-  --bind 127.0.0.1:8090 \
-  --key-file ./watermark.key \
-  --auth-key-file ./auth.key \
-  --audit-log ./3d-audit.jsonl \
+vibe-slayer serve-3d "./models/" \
+  --bind "127.0.0.1:8090" \
+  --key-file "./watermark.key" \
+  --auth-key-file "./auth.key" \
+  --audit-log "./3d-audit.jsonl" \
   --allow-origin "https://shop.example.com" \
-  --trust-proxy 127.0.0.1/32
+  --trust-proxy "127.0.0.1/32"
 
 # Mint a buyer-scoped viewing token from your backend
 vibe-slayer token mint \
-  --key-file ./auth.key \
+  --key-file "./auth.key" \
   --subject "studio-client-42" \
   --origin "https://shop.example.com" \
   --asset-id "hero" \
-  --scope stream:3d \
-  --ttl 1800
+  --scope "stream:3d" \
+  --ttl "1800"
 ```
+
+For Nginx/Caddy TLS proxying and VeilBreak `VS_VEILBREAK_KEY` routing (including exempting `GET /v1/models/{id}/poster`), see [Deployment & Proxies](./deployment-and-security-proxies.md#1-recommended-production-stack).
 
 ### Step 3: Trace a leaked screenshot back to the buyer
 
@@ -75,9 +77,9 @@ If a frame leaks online (PNG, JPEG, or WebP), run `trace-3d` with your watermark
 
 ```bash
 vibe-slayer trace-3d \
-  --image ./leaked-screenshot.png \
-  --key-file ./watermark.key \
-  --audit-log ./3d-audit.jsonl
+  --image "./leaked-screenshot.png" \
+  --key-file "./watermark.key" \
+  --audit-log "./3d-audit.jsonl"
 ```
 
 You can also trace remotely over HTTP via `POST /v1/forensics/trace` using a token minted with `--scope forensics:trace` (pass `--allow-unauthenticated-trace` only for local testing).

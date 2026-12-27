@@ -8,30 +8,30 @@ VibeSlayer encrypts multi-GB AI model weights (`.safetensors`, `.onnx`, `.gguf`)
 
 ```bash
 # Create a 32-byte key once (0600 permissions; refuses to overwrite an existing key)
-vibe-slayer keygen -o ./vault.key
+vibe-slayer keygen -o "./vault.key"
 
-# Seal a file using streaming VSPK3 v2 (default cipher: aes-gcm; or --cipher chacha20)
-vibe-slayer vault seal ./weights.safetensors \
-  --out ./weights.vsp3 \
-  --key-file ./vault.key \
-  --domain billing \
-  --asset-id model-v1 \
-  --context prod
+# Seal a file using streaming VSPK3 v2 (default cipher: aes-gcm; or --cipher "chacha20")
+vibe-slayer vault seal "./weights.safetensors" \
+  --out "./weights.vsp3" \
+  --key-file "./vault.key" \
+  --domain "billing" \
+  --asset-id "model-v1" \
+  --context "prod"
 
 # Verify header and final chunk integrity without writing plaintext
-vibe-slayer vault inspect ./weights.vsp3 \
-  --key-file ./vault.key \
-  --domain billing \
-  --asset-id model-v1 \
-  --context prod
+vibe-slayer vault inspect "./weights.vsp3" \
+  --key-file "./vault.key" \
+  --domain "billing" \
+  --asset-id "model-v1" \
+  --context "prod"
 
 # Unseal safely (atomic 0600 temp file staged before rename)
-vibe-slayer vault unseal ./weights.vsp3 \
-  --out ./weights.restored.safetensors \
-  --key-file ./vault.key \
-  --domain billing \
-  --asset-id model-v1 \
-  --context prod
+vibe-slayer vault unseal "./weights.vsp3" \
+  --out "./weights.restored.safetensors" \
+  --key-file "./vault.key" \
+  --domain "billing" \
+  --asset-id "model-v1" \
+  --context "prod"
 ```
 
 How `VSPK3 v2` works in plain terms:
@@ -67,7 +67,7 @@ How `VSPK3 v2` works in plain terms:
 
 ```rust
 use std::io::Cursor;
-use vs_crypto::{AeadAlg, SecretKey32};
+use vs_crypto::AeadAlg;
 use vs_vault::{seal_vspk3_v2_stream, unseal_vspk3_v2_stream};
 
 let mut sealed = Vec::new();
@@ -135,17 +135,7 @@ _, err = policy.UnsealActionVspk3V2(
 
 ### C / C++ (`vibeslayer-native-core/sdk_c/vibeslayer.h`)
 
-The C ABI (`vs-ffi`) supports streaming both `AES-256-GCM` (`VS_ALG_AES256_GCM`) and `ChaCha20-Poly1305` (`VS_ALG_CHACHA20_POLY1305`) via `vs_seal_vspk3_v2_file` / `vs_unseal_vspk3_v2_file`, plus the convenience wrapper `vs_unseal_vspk3_v2_chacha20_file` for ChaCha20 vaults:
-
-```bash
-vibe-slayer vault seal ./weights.safetensors \
-  --out ./weights-chacha.vsp3 \
-  --key-file ./vault.key \
-  --domain billing \
-  --asset-id model-v1 \
-  --context prod \
-  --cipher chacha20
-```
+The C ABI (`vs-ffi`) supports streaming both `AES-256-GCM` (`VS_ALG_AES256_GCM`) and `ChaCha20-Poly1305` (`VS_ALG_CHACHA20_POLY1305`) via `vs_seal_vspk3_v2_file` / `vs_unseal_vspk3_v2_file`, plus the convenience wrapper `vs_unseal_vspk3_v2_chacha20_file` (run the Section 1 `vault seal` command replacing `--out` with `"./weights-chacha.vsp3"` and adding `--cipher "chacha20"`).
 
 Build the shared library on Linux with `make -C vibeslayer-native-core all`, then link against `vibeslayer-native-core/bin/libvibeslayer.so`:
 
@@ -217,9 +207,9 @@ Choose a preset via `hardening: "standard" | "hardened" | "paranoid" | "fortress
 
 ```bash
 # Seal a native Linux ELF64, Windows PE64 (.exe), or macOS Mach-O64 executable at fortress level
-node vibeslayer-suite/cli/vs.js protect ./my_binary --native-bin --level fortress
-node vibeslayer-suite/cli/vs.js audit-bin ./my_binary.sealed.* --json
-node vibeslayer-suite/cli/vs.js run ./my_binary.sealed.* -- --arg1
+node "vibeslayer-suite/cli/vs.js" protect "./my_binary" --native-bin --level "fortress"
+node "vibeslayer-suite/cli/vs.js" audit-bin ./my_binary.sealed.* --json
+node "vibeslayer-suite/cli/vs.js" run ./my_binary.sealed.* -- --arg1
 ```
 
 **Threat model boundary:** Across all three OSes, static `.text`/payload bytes are encrypted on disk, live self-hashing prevents byte-patching, and every active runtime guard folds cryptographically into HKDF-SHA256. For `protectBinary()`, Linux executes wrapped ELF64 binaries without writing a plaintext file to disk (`memfd`+`execveat`), whereas Windows and macOS kernels require a filesystem path for `CreateProcessW`/`posix_spawn` — VibeSlayer minimizes exposure via owner-only ACLs/modes, reparse-point checks, immediate post-`posix_spawn` unlink (macOS), and Job Object + Ctrl+C zero-overwrite cleanup (Windows). Once a valid 256-bit lease key is delivered to a machine controlled by a ring-0 kernel debugger, root/Administrator, or hypervisor, local memory inspection remains the fundamental limit — keep secrets that must never leave your trust boundary behind server-only actions.

@@ -34,25 +34,17 @@ sequenceDiagram
 
 ```bash
 # 1. Check UX hygiene and .vsweb CSP readiness before sealing
-vibe-slayer audit-ux ./dist --strict --json
+vibe-slayer audit-ux "./dist" --strict --json
 
 # 2. Bundle your site into a sealed .vsweb archive
-vibe-slayer website ./dist --out ./site.vsweb --key-out ./site.key --site-id my-site
+#    Add --public-meta --public-assets "og-card.png" --public-assets "favicon.ico" for social link previews
+vibe-slayer website "./dist" --out "./site.vsweb" --key-out "./site.key" --site-id "my-site"
 
-# 3. Serve locally (add Nginx/Caddy + VeilBreak/ProxySnare in front for production)
-vibe-slayer serve ./site.vsweb \
-  --bind 127.0.0.1:8080 \
-  --key-file ./site.key \
+# 3. Serve locally (pass matching --public-meta / --public-assets flags if enabled above)
+vibe-slayer serve "./site.vsweb" \
+  --bind "127.0.0.1:8080" \
+  --key-file "./site.key" \
   --allow-anonymous-public-site
-```
-
-To keep social link previews (Open Graph / Twitter cards) and icons working for crawlers while keeping all code encrypted, pass `--public-meta` and `--public-assets` on both `website` and `serve`:
-
-```bash
-vibe-slayer website ./dist --out ./site.vsweb --key-file ./site.key --site-id my-site \
-  --public-meta --public-assets og-card.png --public-assets favicon.ico
-vibe-slayer serve ./site.vsweb --bind 127.0.0.1:8080 --key-file ./site.key \
-  --allow-anonymous-public-site --public-meta --public-assets og-card.png --public-assets favicon.ico
 ```
 
 ### Private app with per-user session tokens
@@ -61,21 +53,21 @@ For paid apps or private portals, require a signed bearer token on `/__vibeslaye
 
 ```bash
 # 1. Create a separate 32-byte signing key once (0600, fails if it already exists)
-vibe-slayer keygen -o ./auth.key
+vibe-slayer keygen -o "./auth.key"
 
 # 2. Start serve with auth enforcement (fails closed without a valid token)
-vibe-slayer serve ./site.vsweb \
-  --bind 127.0.0.1:8080 \
-  --key-file ./site.key \
-  --auth-key-file ./auth.key
+vibe-slayer serve "./site.vsweb" \
+  --bind "127.0.0.1:8080" \
+  --key-file "./site.key" \
+  --auth-key-file "./auth.key"
 
 # 3. Mint a short-lived token from your login backend
 vibe-slayer token mint \
-  --key-file ./auth.key \
+  --key-file "./auth.key" \
   --subject "alice@acme" \
   --origin "my-site" \
-  --scope web:lease \
-  --ttl 900
+  --scope "web:lease" \
+  --ttl "900"
 ```
 
 Minting a token alone does not authenticate a fresh browser tab. After login, redirect the browser to your app with the token in the URL fragment (`https://app.example.com/#vs_token=<token>`). The loader reads and strips `#vs_token`, uses it to obtain a session lease, and stores a short-lived resume token for subsequent loads.
@@ -96,7 +88,7 @@ Run `vibe-slayer audit-ux <PATH> --strict` (or `--format sarif` in CI) before de
 
 `vibe-slayer serve` handles encryption and lease delivery (`--mode observe` logs checks without blocking visitors by default). To actively block automated browsers, API replay tools, and scrapers in front of your site:
 
-- Put **[VeilBreak](https://github.com/HusX99/veilbreak)** in front to block Playwright, Puppeteer, Firecrawl, Selenium, and stealth browsers while staying silent for normal humans and social in-app browsers. Pair `VEILBREAK_UPSTREAM_SIGN_KEY` on `veilbreak protect --mode balanced --paths /__vibeslayer/lease,/assets` with `VS_VEILBREAK_KEY` on `vibe-slayer serve` (see [`docker-compose.yml`](../docker-compose.yml)): initial HTML shell routes (`/`, `/__vibeslayer/loader.js`, `/healthz`, and SPA fallback) stay reachable so VeilBreak can inject its gate script, while `POST /__vibeslayer/lease` and `GET /assets/*` fail closed (`403`) without a valid `X-VeilBreak-Verified` (`VB_VERIFIED_V1`) MAC.
+- Put **[VeilBreak](https://github.com/HusX99/veilbreak)** in front to block Playwright, Puppeteer, Firecrawl, Selenium, and stealth browsers silently (enforcing `VS_VEILBREAK_KEY` / `VB_VERIFIED_V1` signed handoff on lease and asset routes—see [Deployment & Proxies](./deployment-and-security-proxies.md#1-recommended-production-stack) and [`docker-compose.yml`](../docker-compose.yml)).
 - Put **[ProxySnare](https://github.com/HusX99/proxysnare)** in front to block Burp Suite, Caido Repeater, `curl`, and API tampering.
 - Need help picking the right combination? Use the bundled AI agent skill at [`skills/vibe-slayer/SKILL.md`](../skills/vibe-slayer/SKILL.md).
 
@@ -109,39 +101,45 @@ Install `vibeslayer-policy-kit` or `vibeslayer-suite` (`Node.js >= 20`, zero ext
 Never ship secret pricing formulas or private keys into browser JavaScript. Put them behind a `server-only` action and enforce VeilBreak's signed upstream handoff (`veilbreakKey`) in production:
 
 ```js
-const { definePolicy, createGateway, createClient } = require("vibeslayer-policy-kit");
+const { definePolicy, createGateway } = require("vibeslayer-policy-kit");
 
-const veilbreakKey = process.env.VS_VEILBREAK_KEY;
-if (!veilbreakKey || Buffer.byteLength(veilbreakKey, "utf8") < 32) {
-  throw new Error("VS_VEILBREAK_KEY (>= 32 bytes) must be set before starting the gateway");
+async function main() {
+  const veilbreakKey = process.env.VS_VEILBREAK_KEY;
+  if (!veilbreakKey || Buffer.byteLength(veilbreakKey, "utf8") < 32) {
+    throw new Error("VS_VEILBREAK_KEY (>= 32 bytes) must be set before starting the gateway");
+  }
+
+  const policy = definePolicy({
+    enabled: true,
+    veilbreakKey,
+    signingSecret: process.env.VS_SIGNING_SECRET,
+    actions: {
+      "pricing.quote": {
+        mode: "server-only",
+        allowedOrigins: ["https://app.example.com"],
+        redactFields: ["costBasisUsd"],
+        params: { plan: { type: "enum", values: ["starter", "pro", "enterprise"] } },
+        handler: async ({ params }) => computeQuote(params.plan),
+      },
+    },
+  });
+
+  const gateway = createGateway(policy);
+  await gateway.listen(8090);
+
+  // Front `:8090` with VeilBreak for browser callers:
+  //   VEILBREAK_UPSTREAM_SIGN_KEY="$VS_VEILBREAK_KEY" \
+  //   npx veilbreak protect --target "http://127.0.0.1:8090" --port "8080" --mode "balanced" --paths "/v1/action"
+  // Browsers with `/__veilbreak/gate.js` POST to `/v1/action/pricing.quote` via `:8080` so VeilBreak attaches
+  // a fresh per-request `X-VeilBreak-Verified` MAC (30s window, bound to method + path).
+  // For trusted server-to-server Node callers (`createClient`), either omit `veilbreakKey` on an internal-only
+  // gateway or mint a fresh per-request `VB_VERIFIED_V1` header bound to `POST` + `/v1/action/<name>`.
 }
 
-const policy = definePolicy({
-  enabled: true,
-  veilbreakKey,
-  signingSecret: process.env.VS_SIGNING_SECRET,
-  actions: {
-    "pricing.quote": {
-      mode: "server-only",
-      allowedOrigins: ["https://app.example.com"],
-      redactFields: ["costBasisUsd"],
-      params: { plan: { type: "enum", values: ["starter", "pro", "enterprise"] } },
-      handler: async ({ params }) => computeQuote(params.plan),
-    },
-  },
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
 });
-
-const gateway = createGateway(policy);
-await gateway.listen(8090);
-
-// Route client requests through VeilBreak (`veilbreak protect --target http://127.0.0.1:8090 --port 8080`)
-// so VeilBreak attaches the signed X-VeilBreak-Verified handoff header before forwarding to :8090.
-const client = createClient({
-  baseUrl: "http://127.0.0.1:8080",
-  origin: "https://app.example.com",
-  leaseToken,
-});
-const quote = await client.invoke("pricing.quote", { plan: "enterprise" });
 ```
 
 ### Sealing client assets programmatically (`vibeslayer-suite`)
@@ -149,37 +147,39 @@ const quote = await client.invoke("pricing.quote", { plan: "enterprise" });
 ```js
 const { webProduct } = require("vibeslayer-suite");
 
-const session = await webProduct.createBrowserEphemeralSession({
-  antiStealth: "balanced", // "off" | "balanced" | "strict"
-  ticket: serverTicket,
-});
+async function loadComponent({ serverTicket, req, vspkBytes, grant, PINNED_AUTHORITY_PUBLIC_KEY_SPKI_B64 }) {
+  const session = await webProduct.createBrowserEphemeralSession({
+    antiStealth: "balanced", // "off" | "balanced" | "strict"
+    ticket: serverTicket,
+  });
 
-await webProduct.verifyStealthAttestation({
-  mode: "balanced",
-  headers: req.headers,
-  attest: req.body.attest,
-  ticket: serverTicket,
-  publicKey: req.body.clientPublicKeySpkiB64,
-});
+  await webProduct.verifyStealthAttestation({
+    mode: "balanced",
+    headers: req.headers,
+    attest: req.body.attest,
+    ticket: serverTicket,
+    publicKey: req.body.clientPublicKeySpkiB64,
+  });
 
-const componentBytes = await webProduct.unsealWebAssetWithSession({
-  vspkBytes,
-  grant,
-  session,
-  expectedOrigin: "https://app.example.com",
-  // Pin this public key in your app/build config; never read it from an untrusted grant.
-  authorityPublicKeySpkiB64: PINNED_AUTHORITY_PUBLIC_KEY_SPKI_B64,
-  antiStealth: "balanced",
-});
+  return webProduct.unsealWebAssetWithSession({
+    vspkBytes,
+    grant,
+    session,
+    expectedOrigin: "https://app.example.com",
+    // Pin this public key in your app/build config; never read it from an untrusted grant.
+    authorityPublicKeySpkiB64: PINNED_AUTHORITY_PUBLIC_KEY_SPKI_B64,
+    antiStealth: "balanced",
+  });
+}
 ```
 
 ### Picking an `antiStealth` mode in the Node.js SDKs
 
-For full 20-invariant + active CDP browser blocking, prefer fronting with [VeilBreak](https://github.com/HusX99/veilbreak) (`veilbreakKey`). When using the lightweight built-in SDK `antiStealth` option:
+For full 20-invariant + active CDP browser blocking, prefer fronting with [VeilBreak](https://github.com/HusX99/veilbreak) (`veilbreakKey`). When using the lightweight built-in SDK `antiStealth` option (see [Operational boundaries](./threat-model-and-benchmarks.md#3-operational-boundaries-to-keep-in-mind)):
 
 | Mode | Best for | Trade-off |
 | :--- | :--- | :--- |
 | `off` | Local development and CI tests | No built-in browser fingerprinting checks |
 | `observe` | First rollout (`vibeslayer-policy-kit`) | Logs checks without blocking |
 | `balanced` | Public consumer sites | Tolerates single-API privacy tweaks; blocks multi-signal automation |
-| `strict` | Paid SaaS and high-value dashboards | Blocks headless UAs and requires a signed check; may block Tor Browser, Brave Aggressive Shields, or open DevTools |
+| `strict` | Paid SaaS and high-value dashboards | Blocks headless UAs and requires a signed check; may block Tor Browser, Brave Aggressive Shields, Firefox `privacy.resistFingerprinting`, or open DevTools |
