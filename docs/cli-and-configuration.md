@@ -1,8 +1,8 @@
 # CLI & Configuration
 
-[Back to README](../README.md) | [Beginner's Guide](./getting-started-beginners.md) | [Websites & Web Components](./web-and-web-components.md) | [3D Streaming](./3d-shield-and-stream.md) | [Native Binaries & SDKs](./native-binaries-and-sdks.md)
+[Back to README](../README.md) | [Beginner's Guide](./getting-started-beginners.md) | [Websites & Web Components](./web-and-web-components.md) | [3D Streaming](./3d-shield-and-stream.md) | [Vaults & SDKs](./native-binaries-and-sdks.md)
 
-`vibe-slayer` (`v2.9.1`) is a standalone Rust binary. Every subcommand rejects invalid flags, refuses to run when required security options are missing, and reads keys from restricted files, standard input, or environment variables.
+`vibe-slayer` (`v2.9.2`) is a standalone Rust binary. Every subcommand rejects invalid flags, refuses to run when required security options are missing, and reads keys from restricted files, standard input, or environment variables.
 
 ## Global output and animation options
 
@@ -32,9 +32,11 @@ Every command that takes a 32-byte (64-hex-character) key supports the same four
 | :--- | :--- |
 | `demo` | Run the built-in vault and watermark self-test |
 | `version` | Print version metadata as JSON |
+| `keygen` | Generate a fresh CSPRNG 256-bit key file with `0600` permissions (never prints secret to stdout) |
+| `doctor` | Run offline key/bundle/env diagnostics or distroless loopback `/healthz` probes |
 | `explain` / `ask` | Preview or execute a plain-English request offline |
-| `scan` | Read-only scan for hardcoded secrets and private keys |
-| `audit-ux` | Check a site for verify-human popups, broken URLs, session continuity, and contrast |
+| `scan` | Read-only scan for hardcoded secrets and private keys (`text`, `json`, or `sarif`) |
+| `audit-ux` | Check a site for verify-human popups, broken URLs, session continuity, contrast, and `.vsweb` CSP readiness |
 | `mcp` | Run the workspace-jailed Rust MCP stdio server (read-only by default; `--allow-write` opt-in) |
 | `website` | Pack a static site or SPA directory into a sealed `.vsweb` v2 bundle |
 | `serve` | Serve a `.vsweb` v2 bundle over HTTP/1.1 and HTTP/2 |
@@ -45,31 +47,34 @@ Every command that takes a 32-byte (64-hex-character) key supports the same four
 | `pack` / `unseal` | Compatibility aliases for legacy `VSPK2` files |
 | `pack-v3` / `unseal-v3` | Compatibility aliases for `VSPK3 v1` (or `--v2` streaming) |
 
-## Plain-English helpers, audit, and secret scan
+## Key generation & diagnostics (`keygen` and `doctor`)
 
-```bash
-# Preview the exact command without running it
-vibe-slayer explain "stream ./hero.glb on port 8790" [--json]
-
-# Preview or execute from plain English
-vibe-slayer ask "scan ./my-repo for leaked keys" [--dry-run] [--json]
-
-# Scan a file or directory for accidental secrets
-vibe-slayer scan <PATH>
-
-# Audit a web or shield directory for silent UX, clean URLs, and contrast
-vibe-slayer audit-ux [PATH] [--strict] [--json]
+```text
+vibe-slayer keygen -o <OUT> [--json]
+vibe-slayer doctor [--probe <HOST:PORT|auto>] [--timeout-ms <100..10000>] [--key-file <PATH>] [--bundle <PATH>] [--check-veilbreak-env] [--json]
 ```
 
-`audit-ux` checks for blocking cursor prompts on page switches, missing cross-route session persistence, messy `/index.html` links, and tablet/mobile hero contrast issues. With `--strict`, warnings return a non-zero exit code for CI checks.
+- **`keygen`**: Writes a fresh 64-hex-char CSPRNG key with `0600` permissions on Unix and fails closed if `<OUT>` already exists.
+- **`doctor`**: Validates `0600` key files (`--key-file`), authenticates `.vsweb` bundles (`--bundle`), checks `VS_VEILBREAK_KEY` length (`--check-veilbreak-env`), or runs zero-dependency loopback `/healthz` probes (`--probe 127.0.0.1:8080` or `auto` via `VS_HEALTH_PROBE` / `VS_BIND`) for distroless containers.
+
+## Plain-English helpers, audit, and secret scan
+
+```text
+vibe-slayer explain "stream ./hero.glb on port 8790" [--json]
+vibe-slayer ask "scan ./my-repo for leaked keys" [--dry-run] [--json]
+vibe-slayer scan <PATH> [--format <text|json|sarif>] [--json]
+vibe-slayer audit-ux [PATH] [--strict] [--format <text|json|sarif>] [--json]
+```
+
+`audit-ux` checks for blocking cursor prompts on page switches, missing cross-route session persistence, messy `/index.html` links, tablet/mobile hero contrast issues, and `.vsweb` `SHELL_CSP` readiness rules (inline scripts/handlers, external script/style origins, and meta CSP conflicts). Both `scan` and `audit-ux` emit OASIS SARIF 2.1.0 with `--format sarif` for GitHub Code Scanning; `--strict` returns a non-zero exit code on warnings in CI.
 
 ## Streaming file vaults (`vault`)
 
-`vault` uses 64 KiB streaming chunks with a ~134 KiB streaming buffer (~13 MiB total process RAM) so multi-GB files encrypt and decrypt safely.
+`vault` uses 64 KiB streaming chunks with a constant `~134 KiB` streaming buffer so multi-GB files encrypt and decrypt without spiking memory.
 
 ### `vault seal`
 
-```bash
+```text
 vibe-slayer vault seal <INPUT> --out <OUTPUT> [OPTIONS]
 ```
 
@@ -85,7 +90,7 @@ vibe-slayer vault seal <INPUT> --out <OUTPUT> [OPTIONS]
 
 ### `vault unseal`
 
-```bash
+```text
 vibe-slayer vault unseal <VAULT> --out <OUTPUT> [OPTIONS]
 ```
 
@@ -93,7 +98,7 @@ Auto-detects `VSPK3 v2` STREAM or legacy `VSPK3 v1` and stages decrypted output 
 
 ### `vault inspect`
 
-```bash
+```text
 vibe-slayer vault inspect <VAULT> [OPTIONS]
 ```
 
@@ -103,7 +108,7 @@ Verifies the header and final chunk integrity tag of a `VSPK3 v2` STREAM file an
 
 ### `website`
 
-```bash
+```text
 vibe-slayer website <DIR> --out <BUNDLE.vsweb> [OPTIONS]
 ```
 
@@ -113,10 +118,13 @@ vibe-slayer website <DIR> --out <BUNDLE.vsweb> [OPTIONS]
 | `-o, --out <OUT>` | required | Output `.vsweb` v2 archive path |
 | `--key-out <PATH>` | none | Generate a new 32-byte bundle key and write it to a `0600` file |
 | `--site-id <ID>` | `vibe-slayer-app` | Site identifier (also bound as the `aud` claim in session tokens) |
+| `--include-sourcemaps` | off | Include `*.map` JavaScript/CSS sourcemaps (excluded by default) |
+| `--public-meta` | off | Explicit opt-in: embed strictly allowlisted, HTML-escaped Open Graph / Twitter / SEO `<head>` tags from `index.html` into the public shell |
+| `--public-assets <PATH>` | none | Explicit opt-in (repeatable): allowlist bundle-relative non-code assets (such as `og-card.png`, `favicon.ico`, `robots.txt`) to serve unencrypted at `/<path>` |
 
 ### `serve`
 
-```bash
+```text
 vibe-slayer serve <BUNDLE.vsweb> [OPTIONS]
 ```
 
@@ -130,6 +138,8 @@ vibe-slayer serve <BUNDLE.vsweb> [OPTIONS]
 | `--mode <MODE>` | `observe` | Non-blocking guard mode (`off` or `observe`) |
 | `--trust-proxy <CIDR>` | none | Repeatable trusted reverse-proxy IP range (CIDR) for `X-Forwarded-For` rate limiting |
 | `--require-veilbreak-key <SECRET>` | none | Require valid `X-VeilBreak-Verified` (`VB_VERIFIED_V1`) MAC on sensitive fetch routes (`POST /__vibeslayer/lease` and `GET /assets/*`) while keeping `/`, `/__vibeslayer/loader.js`, `/healthz`, and SPA shell routes reachable for VeilBreak gate injection (>= 32 UTF-8 bytes; prefer `VS_VEILBREAK_KEY` env var over CLI argv) |
+| `--public-meta` | off | Explicit opt-in: render allowlisted public `<head>` metadata embedded during `website --public-meta` |
+| `--public-assets <PATH>` | none | Explicit opt-in (repeatable): serve allowlisted non-code bundle assets unencrypted at `/<path>` |
 
 You must specify either `--auth-key-file` (for private apps) or `--allow-anonymous-public-site` (for public sites). `serve` refuses to start if neither is set.
 
@@ -139,7 +149,7 @@ Signed HMAC-SHA256 tokens bind a subject, origin, optional asset ID, scopes, and
 
 ### `token mint`
 
-```bash
+```text
 vibe-slayer token mint --key-file <AUTH_KEY> --subject <USER_ID> [OPTIONS]
 ```
 
@@ -153,7 +163,7 @@ vibe-slayer token mint --key-file <AUTH_KEY> --subject <USER_ID> [OPTIONS]
 
 ### `token verify`
 
-```bash
+```text
 vibe-slayer token verify --key-file <AUTH_KEY> --token <TOKEN> [--origin <ORIGIN>] [--asset-id <ASSET_ID>]
 ```
 
@@ -161,7 +171,7 @@ vibe-slayer token verify --key-file <AUTH_KEY> --token <TOKEN> [--origin <ORIGIN
 
 ### `serve-3d`
 
-```bash
+```text
 vibe-slayer serve-3d <GLB_OR_DIR> [OPTIONS]
 ```
 
@@ -180,19 +190,33 @@ vibe-slayer serve-3d <GLB_OR_DIR> [OPTIONS]
 | `--trust-proxy <CIDR>` | none | Repeatable trusted reverse-proxy IP range (CIDR), for example `10.0.0.0/8` |
 | `--require-veilbreak-key <SECRET>` | none | Require valid `X-VeilBreak-Verified` (`VB_VERIFIED_V1`) MAC on protected 3D API routes (exempting `/healthz`, `/v1/embed/vs-3d-viewer.js`, `/v1/models/{id}/poster`, and CORS `OPTIONS` preflight; >= 32 UTF-8 bytes; prefer `VS_VEILBREAK_KEY` env var over CLI argv) |
 | `--jpeg-quality <60..95>` | `84` | Rendered frame JPEG quality |
+| `--audit-log <PATH>` | none | Append-only `0600` JSONL audit log mapping `buyer_id_hex <-> sub` on every 3D session |
 
 ### `trace-3d`
 
-```bash
-vibe-slayer trace-3d --image <SCREENSHOT> --key-file <WATERMARK_KEY>
+```text
+vibe-slayer trace-3d --image <SCREENSHOT> --key-file <WATERMARK_KEY> [--audit-log <PATH>]
 ```
 
-Accepts PNG, JPEG, or WebP screenshots (or a positional image path) and extracts the verified 64-bit forensic `buyer_id`, surviving crops, scaling, and JPEG recompression.
+Accepts PNG, JPEG, or WebP screenshots (or a positional image path), extracts the verified 64-bit forensic `buyer_id`, and optionally maps it back to the authenticated subject via `--audit-log` (created by `serve-3d --audit-log`).
 
 ## MCP server (`mcp`)
 
-```bash
+```text
 vibe-slayer mcp --root <DIR> [--allow-write] [--allow-env-key] [--allow-probe <HOST:PORT>] [--max-concurrent <1..8>] [--timeout-ms <MS>]
+```
+
+Register `vibe-slayer mcp` in any MCP-compatible IDE or coding agent:
+
+```json
+{
+  "mcpServers": {
+    "vibe-slayer": {
+      "command": "vibe-slayer",
+      "args": ["mcp", "--root", "/absolute/path/to/project"]
+    }
+  }
+}
 ```
 
 Serves deterministic workspace-jailed tools over NDJSON stdio (`MCP 2025-11-25` stateful + `2026-07-28` `server/discover` & `_meta` stateless parity; `--root` also reads `VS_MCP_ROOT`). Strictly read-only by default (6 read tools: `vs_recommend_stack`, `vs_scan_secrets`, `vs_audit_ux`, `vs_doctor`, `vs_vault_inspect`, `vs_trace_3d`); pass `--allow-write` to also expose `vs_keygen`, `vs_vault_seal`, `vs_vault_unseal`, and `vs_seal_website`. Raw cryptographic keys in arguments are rejected without echo; pass `0600` workspace-relative `key_file` paths instead (or explicitly opt in to `VIBESLAYER_KEY` via `--allow-env-key`). Loopback `/healthz` probes in `vs_doctor` require explicit startup pinning via `--allow-probe` (`127.0.0.1:<port>`, `[::1]:<port>`, or `localhost:<port>`).

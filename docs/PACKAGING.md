@@ -29,11 +29,11 @@ sha256sum --ignore-missing -c SHA256SUMS.txt
 cosign verify-blob \
   --bundle SHA256SUMS.txt.sigstore.json \
   --certificate-identity-regexp '^https://github\.com/HusX99/vibe-slayer/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' \
-  --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
   SHA256SUMS.txt
 
 # Verify GitHub SLSA build provenance attestation
-gh attestation verify ./vibe-slayer-v<ver>-x86_64-unknown-linux-musl.tar.gz --repo HusX99/vibe-slayer
+gh attestation verify ./vibe-slayer-v2.9.2-x86_64-unknown-linux-musl.tar.gz --repo HusX99/vibe-slayer
 ```
 
 ## Install by platform
@@ -65,7 +65,13 @@ vibe-slayer --version
 
 ### Arch Linux (AUR)
 
-Package template: [`packaging/aur/PKGBUILD`](../packaging/aur/PKGBUILD) (checksums are synced from `SHA256SUMS.txt` on release, or populated locally with `updpkgsums`).
+Install the prebuilt package from the AUR (`packaging/aur/PKGBUILD` is synced from `SHA256SUMS.txt` on release):
+
+```bash
+yay -S vibe-slayer-bin
+```
+
+To build locally from the PKGBUILD template:
 
 ```bash
 updpkgsums
@@ -96,9 +102,25 @@ nix profile install github:HusX99/vibe-slayer
 
 ```bash
 cargo binstall vibeslayer-core
-# Or install from crates.io:
+```
+
+Or compile from `crates.io`:
+
+```bash
 cargo install --locked vibeslayer-core
 ```
+
+### Build from source (Git)
+
+```bash
+git clone "https://github.com/HusX99/vibe-slayer.git"
+cd vibe-slayer
+cargo build --locked --release --bin vibe-slayer
+export PATH="$PWD/target/release:$PATH"
+vibe-slayer demo
+```
+
+On Linux with `gcc`, run `make -C vibeslayer-native-core all` to also build the C99 shared library (`libvibeslayer.so`).
 
 ### Node.js SDKs (`npm`)
 
@@ -107,22 +129,29 @@ npm install vibeslayer-suite
 npm install vibeslayer-policy-kit
 ```
 
-### Windows (Scoop)
+### Windows (WinGet & Scoop)
 
-Bucket manifest: [`packaging/scoop/vibe-slayer.json`](../packaging/scoop/vibe-slayer.json).
+Install with Windows Package Manager (`winget`):
 
 ```powershell
-scoop bucket add husx99 https://github.com/HusX99/scoop-bucket
-scoop install husx99/vibe-slayer
+winget install HusX99.VibeSlayer
+vibe-slayer --version
+```
+
+Or via Scoop ([`packaging/scoop/vibe-slayer.json`](../packaging/scoop/vibe-slayer.json)):
+
+```powershell
+scoop bucket add husx99 "https://github.com/HusX99/scoop-bucket"
+scoop install "husx99/vibe-slayer"
 vibe-slayer --version
 ```
 
 ### Docker / OCI & `systemd`
 
-The distroless OCI image includes a built-in zero-dependency loopback health probe (`vibe-slayer doctor --probe 127.0.0.1:8080`):
+The distroless OCI image includes a built-in zero-dependency loopback health probe (`vibe-slayer doctor --probe auto`, resolving `VS_HEALTH_PROBE` or `VS_BIND` and defaulting to `127.0.0.1:8080`):
 
 ```bash
-docker run --rm ghcr.io/husx99/vibe-slayer:latest --version
+docker run --rm "ghcr.io/husx99/vibe-slayer:latest" --version
 ```
 
 For Linux servers running `.vsweb` directly under `systemd`, see the hardened template unit [`packaging/systemd/vibe-slayer@.service`](../packaging/systemd/vibe-slayer@.service) (`DynamicUser=yes`, `ProtectSystem=strict`, `MemoryDenyWriteExecute=yes`, `LoadCredential`).
@@ -150,7 +179,7 @@ docker run --rm -v "$PWD:/work:ro" -v /tmp/vs-musl-target:/target -w /work \
 
 # Package .deb, .rpm, and .apk
 mkdir -p /tmp/vs-pkg
-export VERSION="$(grep -m1 '^version = ' Cargo.toml | sed 's/.*"\(.*\)"/\1/')"
+export VERSION="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)"
 export ARCH="amd64"
 export BIN_PATH="/tmp/vs-musl-target/x86_64-unknown-linux-musl/release/vibe-slayer"
 envsubst < packaging/nfpm.yaml > /tmp/vs-pkg/nfpm.rendered.yaml

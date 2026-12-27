@@ -485,6 +485,11 @@ test("Workspace manifests, Dockerfiles, flake.nix, JS SDKs, and CHANGELOG stay i
   assert.ok(read("vibeslayer-policy-kit/src/index.js").includes(`VERSION: "${ver}"`), "vibeslayer-policy-kit/src/index.js version drift");
   assert.ok(read("vibeslayer-suite/src/core/authority.js").includes(`VERSION: "${ver}"`), "vibeslayer-suite/src/core/authority.js version drift");
   assert.ok(read("SECURITY.md").includes(`v${ver}`), "SECURITY.md version drift");
+  const versionBadge = read("assets/badges/version.svg");
+  assert.ok(
+    versionBadge.includes(`aria-label="version: ${ver}"`) && versionBadge.includes(`>${ver}</text>`),
+    "assets/badges/version.svg version drift"
+  );
   assert.ok(read("CHANGELOG.md").includes(`## [${ver}] - `), "CHANGELOG.md missing version section");
   assert.ok(read("packaging/homebrew/vibe-slayer.rb").includes(`version "${ver}"`), "packaging/homebrew/vibe-slayer.rb version drift");
   const scoopPkg = JSON.parse(read("packaging/scoop/vibe-slayer.json"));
@@ -613,6 +618,15 @@ test("Agent Skill conforms to agentskills.io specification and README exposes on
   assert.ok(lic.includes("Apache License") && lic.includes("Version 2.0"));
 
   const readme = read("README.md");
+  assert.doesNotMatch(readme, /img\.shields\.io/i, "README.md must not rely on external img.shields.io badges");
+  assert.ok(
+    readme.includes("https://github.com/HusX99/vibe-slayer/actions/workflows/ci.yml/badge.svg?branch=main"),
+    "README.md must use native GitHub Actions CI badge"
+  );
+  for (const badge of ["version.svg", "rust-safe.svg", "license.svg"]) {
+    assert.ok(fs.existsSync(path.join(ROOT, "assets", "badges", badge)), `Missing assets/badges/${badge}`);
+    assert.ok(readme.includes(`assets/badges/${badge}`), `README.md missing assets/badges/${badge}`);
+  }
   assert.match(readme, /^## AI Agent Skill$/m);
   assert.ok(readme.includes("npx skills add HusX99/vibe-slayer"));
   assert.ok(readme.includes("https://skills.sh/husx99/vibe-slayer/vibe-slayer"));

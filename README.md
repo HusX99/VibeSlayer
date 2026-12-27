@@ -8,21 +8,21 @@
 
 <h1>VibeSlayer</h1>
 
-<p><strong>Runtime protection for web apps, AI models, 3D assets, APIs, and binaries.</strong></p>
+<p><strong>Stop vibe reverse engineering: keep your shipped apps, models, and files encrypted until authorized use—and trace leaks back to the source.</strong></p>
 
 <p>
-  <a href="https://github.com/HusX99/vibe-slayer/releases"><img src="https://img.shields.io/github/v/release/HusX99/vibe-slayer?style=for-the-badge&color=0284c7&label=Release" alt="Release" /></a>
-  <a href="https://github.com/HusX99/vibe-slayer/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HusX99/vibe-slayer/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI" /></a>
-  <a href="#quickstart"><img src="https://img.shields.io/badge/Rust-Safe-0f766e?style=for-the-badge" alt="Rust Safe" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/HusX99/vibe-slayer?style=for-the-badge&color=334155&label=License" alt="Apache-2.0 License" /></a>
+  <a href="https://github.com/HusX99/vibe-slayer/releases"><img src="assets/badges/version.svg" alt="Release" /></a>
+  <a href="https://github.com/HusX99/vibe-slayer/actions/workflows/ci.yml"><img src="https://github.com/HusX99/vibe-slayer/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
+  <a href="SECURITY.md#how-cryptography-is-built"><img src="assets/badges/rust-safe.svg" alt="Core Crates Forbid Unsafe Rust" /></a>
+  <a href="LICENSE"><img src="assets/badges/license.svg" alt="Apache-2.0 License" /></a>
 </p>
 
 <p>
   <a href="https://vibeslayer.temperature0.org">Website</a> &nbsp;&bull;&nbsp;
+  <a href="#why-vibeslayer">Why VibeSlayer</a> &nbsp;&bull;&nbsp;
   <a href="#quickstart">Quickstart</a> &nbsp;&bull;&nbsp;
   <a href="#how-it-works">How it works</a> &nbsp;&bull;&nbsp;
-  <a href="#capabilities">Capabilities</a> &nbsp;&bull;&nbsp;
-  <a href="#ecosystem">Ecosystem</a> &nbsp;&bull;&nbsp;
+  <a href="#benchmarks">Benchmarks</a> &nbsp;&bull;&nbsp;
   <a href="#documentation">Docs</a>
 </p>
 
@@ -30,52 +30,48 @@
 
 </div>
 
-Minified JavaScript and raw `.glb` or `.safetensors` files take an AI coding agent minutes to unpack. VibeSlayer encrypts web bundles and multi-GB model files at rest (~1.8 to 2.1 GiB/s in ~13 MiB RAM), keeps sensitive logic and 3D rendering on your server, and watermarks streamed frames for leak tracing.
+## Why VibeSlayer
+
+Shipping a standard web app, AI model, or compiled binary hands every user—and every **vibe reverse engineering** agent running [`reverse-engineer-anything`](https://github.com/morluto/rea)—readable files that take minutes to unpack, inspect, and clone. Heavy obfuscation slows down real users and still collapses under automated tools.
+
+**Think of VibeSlayer as a locked glass display case instead of handing visitors your blueprints.** VibeSlayer seals shipped web bundles and large files with authenticated encryption, keeps sensitive business logic and raw 3D models on your server instead of sending them to the browser, and embeds invisible forensic watermarks into streamed views so authorized leaks still trace back to their source.
 
 ## Quickstart
 
-Install a SHA-256-verified prebuilt binary in one command:
+Install the prebuilt CLI:
 
 ```bash
-# Linux (x86_64 / arm64)
-curl -fsSL https://vibeslayer.temperature0.org/install | bash
-
-# macOS (Apple Silicon)
-curl -fsSL https://vibeslayer.temperature0.org/install | zsh
+# Linux (x86_64 / arm64) & macOS (Apple Silicon)
+curl -fsSL "https://vibeslayer.temperature0.org/install" | sh
 ```
 
 ```powershell
 # Windows (PowerShell)
-irm https://vibeslayer.temperature0.org/install.ps1 | iex
+irm "https://vibeslayer.temperature0.org/install.ps1" | iex
 ```
 
-Or build from source (also available as prebuilt archives on [GitHub Releases](https://github.com/HusX99/vibe-slayer/releases)):
+Run the built-in self-test (changes no files):
 
 ```bash
-git clone https://github.com/HusX99/vibe-slayer.git
-cd vibe-slayer
-cargo build --locked --release --bin vibe-slayer
-export PATH="$PWD/target/release:$PATH"
 vibe-slayer demo
-# On Linux with gcc, run `make -C vibeslayer-native-core all` to also build the C shared library.
 ```
 
-```bash
-# Audit a site for verify-human popups and contrast, then seal and serve it
-vibe-slayer audit-ux ./dist --strict --json
-vibe-slayer website ./dist --out ./site.vsweb --key-out ./site.key --site-id my-app
-vibe-slayer serve ./site.vsweb --bind 127.0.0.1:8080 --key-file ./site.key --allow-anonymous-public-site
-# (For private apps, create a 0600 signing key once and swap --allow-anonymous-public-site:)
-# vibe-slayer keygen -o ./auth.key
-# vibe-slayer serve ./site.vsweb --bind 127.0.0.1:8080 --key-file ./site.key --auth-key-file ./auth.key
+Seal and serve a static site or SPA:
 
-# Encrypt a large AI model or binary file (creates 0600 key once; fails if key already exists)
-vibe-slayer keygen -o ./vault.key
-vibe-slayer vault seal ./weights.safetensors -o ./weights.vsp3 --key-file ./vault.key --asset-id model-v1
+```bash
+vibe-slayer website "./dist" --out "./site.vsweb" --key-out "./site.key" --site-id "my-app"
+vibe-slayer serve "./site.vsweb" --bind "127.0.0.1:8080" --key-file "./site.key" --allow-anonymous-public-site
+```
+
+Or encrypt any large model, binary, or archive:
+
+```bash
+vibe-slayer keygen -o "./vault.key"
+vibe-slayer vault seal "./my-asset.bin" -o "./my-asset.vsp3" --key-file "./vault.key" --asset-id "asset-v1"
 ```
 
 > [!TIP]
-> Prefer plain English? Once installed, run `vibe-slayer explain "protect website ./dist"` or `vibe-slayer explain "stream ./hero.glb on port 8790"` to preview exact commands without changing files. Pass `--json` on any command for machine-readable output (or `--no-anim` / `NO_COLOR=1` to disable terminal animations).
+> Prefer plain English? Run `vibe-slayer explain "protect website ./dist"` to preview exact commands without touching files. Need Docker, Homebrew, Scoop, WinGet, AUR, `.deb`/`.rpm`/`.apk`, or source builds? See [Packaging Guide](docs/PACKAGING.md).
 
 ## How it works
 
@@ -87,33 +83,13 @@ vibe-slayer vault seal ./weights.safetensors -o ./weights.vsp3 --key-file ./vaul
   </picture>
 </p>
 
-## Capabilities
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <strong>Encrypted web bundles</strong><br />
-      Pack HTML, CSS, JS, and fonts into a sealed bundle decrypted per session. Includes <code>audit-ux</code> to catch annoying verify-human popups, broken routes, and low contrast before deploy.
-    </td>
-    <td width="50%" valign="top">
-      <strong>Streaming AI &amp; file vaults</strong><br />
-      Encrypt multi-GB <code>.safetensors</code>, <code>.onnx</code>, <code>.gguf</code>, and binary files at 1.8 to 2.1 GiB/s in ~13 MiB RAM, with Rust, Go, C, and Node.js SDKs.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <strong>Server-side APIs &amp; 3D models</strong><br />
-      Keep proprietary pricing formulas on your server (<code>vibeslayer-policy-kit</code>) and stream rendered 3D views instead of shipping raw <code>.glb</code> meshes, with invisible leak watermarks.
-    </td>
-    <td width="50%" valign="top">
-      <strong>AI agent skill, SARIF &amp; ops</strong><br />
-      Scan repos for leaked keys (<code>vibe-slayer scan . --format sarif</code>), probe containers with <code>vibe-slayer doctor --probe 127.0.0.1:8080</code>, and use the bundled skill (<code>skills/vibe-slayer/</code>). Native <code>desktop</code> &amp; <code>mobile</code> exports in <code>vibeslayer-suite</code> are provided as <strong>Reference Kits</strong>.
-    </td>
-  </tr>
-</table>
+- **Encrypted web bundles:** Pack front-end builds into a sealed archive unlocked per session, with built-in UX auditing (`audit-ux`) to catch blocking popups, broken routes, and low contrast before deploy.
+- **Constant-memory streaming vaults:** Encrypt multi-GB models, binaries, and archives at `> 1 GiB/s` with no plaintext headers, backed by Rust, Go, C99, and Node.js SDKs.
+- **Server-side logic & 3D streaming:** Keep private business formulas and raw 3D models on your server, streaming only rendered frames stamped with invisible forensic leak watermarks.
+- **Repo secret scanning & health checks:** Catch hardcoded credentials before you push (`scan`, with GitHub Code Scanning / SARIF output) and run built-in container health checks (`doctor --probe`) from the same single binary.
 
 <details>
-  <summary><strong>Architecture overview &amp; Linux benchmarks</strong></summary>
+  <summary><strong>Full architecture diagram</strong></summary>
   <br />
   <p align="center">
     <picture>
@@ -122,62 +98,64 @@ vibe-slayer vault seal ./weights.safetensors -o ./weights.vsp3 --key-file ./vaul
       <img src="assets/vibeslayer-arch-light.svg" alt="VibeSlayer Architecture: Build and Seal, Trusted Server, Trust Boundary, and Client execution" width="100%" />
     </picture>
   </p>
-
-| Benchmark (`v2.0.0`, Linux `x86_64`, `--cipher chacha20`) | Result | Peak RAM |
-| :--- | :--- | :--- |
-| Seal 256 MiB file | 1,856 to 2,085 MiB/s (~1.8 to 2.0 GiB/s) | ~13 MiB |
-| Unseal 256 MiB file | 1,991 to 2,106 MiB/s (~1.9 to 2.1 GiB/s) | ~13 MiB |
-| Vault + watermark self-test (`demo`) | ~6 ms | Constant |
-
-Reproduce vault streaming benchmarks locally with `node benchmarks/run-vault-bench.js` (latest measured baseline in [`benchmarks/results.json`](benchmarks/results.json)).
-
 </details>
 
+## Benchmarks
+
+### Live `reverse-engineer-anything` (REA) test (`v2.9.2`, `rea-agents` v6.9.0, 2026-12-27)
+
+| Target | Unprotected Baseline | Protected with VibeSlayer |
+| :--- | :--- | :--- |
+| **Static web bundle** (`website`) | Full JS parsed, code flows & API calls extracted | **`0` files parsed, `0` code flows, `0` findings** |
+| **Static AI model file** (`vault seal`) | `100%` model metadata & all tensor shapes recovered | **Format rejected — `0` metadata or tensors readable** |
+| **Static native binary** (`vibeslayer-suite` native Reference Kit) | Function unwind table, symbol names & plaintext strings visible | **`0` unwind ranges, `0` symbols, `0` plaintext app strings** |
+| **Live browser capture** (`serve` + [VeilBreak](https://github.com/HusX99/veilbreak) `strict`) | `200 OK` — full page, JS & API payload captured | **`403` on headless, remote-debugger & direct bypass — `0` secrets leaked** |
+
+*Honest boundary: VibeSlayer standalone blocks **at-rest / static** extraction (`0` parsed artifacts). Blocking **live automated & stealth-debugger browser capture** on a web app requires pairing `serve` with [VeilBreak](https://github.com/HusX99/veilbreak) in `strict` mode (since `balanced` allows open DevTools on its own) or gating sessions with signed tokens.*
+
+### Streaming file vault throughput ([`benchmarks/results.json`](benchmarks/results.json), `2026-12-20` baseline, Linux `x64`, `256 MiB`)
+
+- **`AES-256-GCM` (default):** **`1,458.1 MiB/s`** seal / **`1,560.3 MiB/s`** unseal (`0.074%` size overhead, constant `~134 KiB` streaming buffer)
+- **`ChaCha20-Poly1305`:** **`1,104.3 MiB/s`** seal / **`1,137.7 MiB/s`** unseal (`0.074%` size overhead, constant `~134 KiB` streaming buffer)
+- **Built-in vault + watermark self-test (`vibe-slayer demo`):** **`7.56 ms`** median
+
+Full REA signal details, archived tool comparisons, and local reproduction commands (`node benchmarks/run-vault-bench.js --size-mb 256`) live in [`docs/vision-and-benchmarks.md`](docs/vision-and-benchmarks.md).
+
 > [!NOTE]
-> Client-side defenses cannot stop an attacker who owns the entire browser or device. Keep real secrets on your server, and read [SECURITY.md](SECURITY.md) for known limits.
+> Client-side encryption protects assets at rest and in transit, not against an attacker who controls the browser or host after unlock—keep true secrets and raw 3D geometry on your server. The built-in server (`vs-server`) keeps replay and rate state in memory per process (use a single origin for global single-use token replay protection, and pair with edge rate limiting), and read [SECURITY.md](SECURITY.md) for known limits.
 
 ## Ecosystem
 
-Use VibeSlayer on its own, or pair it with ProxySnare and VeilBreak for full web, API, and anti-bot coverage:
+Use VibeSlayer standalone, or pair it with VeilBreak and ProxySnare for full edge-to-asset defense:
 
 | Tool | Role | Runtime |
 | :--- | :--- | :--- |
-| **VibeSlayer** *(this repo)* | Encrypt web apps, AI models, 3D assets, APIs, and binaries | Rust + C / Go / Node SDKs |
-| [ProxySnare](https://github.com/HusX99/proxysnare) | Block Burp Suite, Caido Repeater, `curl`, and API tampering | Node.js 20+ (0 deps) |
-| [VeilBreak](https://github.com/HusX99/veilbreak) | Block Playwright, Puppeteer, Firecrawl, and stealth browsers | Node.js 20+ (0 deps) |
+| **VibeSlayer** *(this repo)* | Encrypt web bundles, models, and binaries; stream watermarked 3D; keep private logic server-side | Rust + C / Go / Node SDKs |
+| [VeilBreak](https://github.com/HusX99/veilbreak) | Silently block AI browser agents, headless scrapers, and stealth browsers | Node.js 20+ (0 deps) |
+| [ProxySnare](https://github.com/HusX99/proxysnare) | Stop Burp Suite, Caido Repeater, `curl`, and API request tampering | Node.js 20+ (0 deps) |
 
 ## AI Agent Skill
 
-Install the VibeSlayer ecosystem skill (`vibe-slayer`, `proxysnare`, `veilbreak`, and `crushgrid`) for Claude Code, Cursor, Codex, Copilot, or Antigravity:
+Install the VibeSlayer ecosystem skill for Claude Code, Cursor, Codex, Copilot, or Antigravity:
 
 ```bash
 npx skills add HusX99/vibe-slayer
 ```
 
-[View on skills.sh](https://skills.sh/husx99/vibe-slayer/vibe-slayer) &nbsp;&bull;&nbsp; [Skill Source](skills/vibe-slayer/SKILL.md)
-
-### MCP Server
-
-Run the built-in Rust stdio MCP server (`vibe-slayer mcp`, read-only by default; add `--allow-write` to opt in to sealing/packing) in any MCP-compatible IDE or agent:
-
-```json
-{
-  "mcpServers": {
-    "vibe-slayer": {
-      "command": "vibe-slayer",
-      "args": ["mcp", "--root", "/absolute/path/to/project"]
-    }
-  }
-}
-```
+[View on skills.sh](https://skills.sh/husx99/vibe-slayer/vibe-slayer) &nbsp;&bull;&nbsp; [Skill Source](skills/vibe-slayer/SKILL.md) &nbsp;&bull;&nbsp; Built-in stdio MCP server: [`vibe-slayer mcp`](docs/cli-and-configuration.md#mcp-server-mcp)
 
 ## Documentation
 
-Guides, CLI flags, SDK references, benchmarks, and security limits live in `docs/`:
-
-- [Beginner's Guide](docs/getting-started-beginners.md) | [CLI & Configuration](docs/cli-and-configuration.md) | [AI Agent Skill](skills/vibe-slayer/SKILL.md)
-- [Websites & Web Components](docs/web-and-web-components.md) | [Browser WASM Vault (`vs-web-wasm`)](crates/vs-web-wasm/README.md) | [Native Binaries & SDKs](docs/native-binaries-and-sdks.md) | [3D Streaming](docs/3d-shield-and-stream.md)
-- [Vision & Benchmarks](docs/vision-and-benchmarks.md) | [Threat Model](docs/threat-model-and-benchmarks.md) | [Deployment & Proxies](docs/deployment-and-security-proxies.md) | [Packaging](docs/PACKAGING.md) | [Security Policy](SECURITY.md)
+- [Beginner's Guide](docs/getting-started-beginners.md) — Plain-English commands and step-by-step recipes
+- [CLI & Configuration](docs/cli-and-configuration.md) — Every subcommand, flag, key input, and MCP server config
+- [Websites & Web Components](docs/web-and-web-components.md) — Sealed `.vsweb` delivery, UX/CSP auditing, and browser WASM vault ([`vs-web-wasm`](crates/vs-web-wasm/README.md))
+- [3D Streaming & Leak Tracing](docs/3d-shield-and-stream.md) — Server-rendered 3D viewer and invisible forensic watermarking
+- [Vaults & Multi-Language SDKs](docs/native-binaries-and-sdks.md) — Streaming file vaults, Rust/Go/C99/Node SDKs, and native binary Reference Kits
+- [Vision & Benchmarks](docs/vision-and-benchmarks.md) — Full REA benchmark details, throughput data, and tool comparisons
+- [Threat Model & Boundaries](docs/threat-model-and-benchmarks.md) — What each attacker sees, where secrets belong, and operational limits
+- [Deployment & Proxies](docs/deployment-and-security-proxies.md) — Nginx, Caddy, VeilBreak/ProxySnare fronting, and error troubleshooting
+- [Packaging & Verification](docs/PACKAGING.md) — Install channels, Docker, `systemd`, release signatures, and source builds
+- [Security Policy](SECURITY.md) — Cryptography overview, audit status, known limits, and vulnerability reporting
 
 ## License
 

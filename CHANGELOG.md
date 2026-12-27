@@ -3,6 +3,13 @@
 All notable changes to **VibeSlayer** are documented in this file.
 This project adheres to strict `MAJOR.MINOR.PATCH` Semantic Versioning and is licensed under the **Apache License 2.0**.
 
+## [2.9.2] - 2026-12-27
+
+### Fixed
+- **Reliable README Badges (`README.md`, `assets/badges/`, `scripts/ci-contracts.test.js`):** Replaced external `img.shields.io` README badges (which intermittently failed with GitHub `camo` `504 Gateway Timeout`) with self-hosted `assets/badges/{version,rust-safe,license}.svg` badges and GitHub's native Actions CI workflow badge, backed by lockstep and badge contract assertions in `scripts/ci-contracts.test.js`.
+- **Plain-English README, Live `reverse-engineer-anything` Benchmarks & Docs Sync (`README.md`, `SECURITY.md`, `docs/*.md`, `assets/vibeslayer-arch-*.svg`):** Rewrote `README.md` with quickstart-first onboarding, a plain-English real-world analogy, verified live `reverse-engineer-anything` (REA) static and paired-runtime benchmarks (`0` parsed artifacts / `0` leaked secrets), and exact `benchmarks/results.json` (`2026-12-20` baseline) streaming vault numbers (`1,458.1` / `1,560.3 MiB/s` AES-256-GCM, `1,104.3` / `1,137.7 MiB/s` ChaCha20-Poly1305, constant `~134 KiB` streaming buffer); synced all `docs/*.md` files with live CLI subcommands (`keygen`, `doctor`, `--format sarif`, `--public-meta`, `--public-assets`, `--audit-log`), fixed `serve-3d` poster routing behind VeilBreak and `vs-ffi` `unsafe` boundary notes, and fixed PowerShell/bash code-block syntax highlighting.
+- **Docker Compose Default VeilBreak Tag (`docker-compose.yml`):** Updated default `VEILBREAK_VERSION` to `v2.6.1`.
+
 ## [2.9.1] - 2026-12-22
 
 ### Fixed

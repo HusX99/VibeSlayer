@@ -2,13 +2,13 @@
 
 [Back to README](README.md)
 
-This page explains how VibeSlayer (`v2.9.1`) handles cryptography, what issues are in scope, and what no client-side defense can stop.
+This page explains how VibeSlayer (`v2.9.2`) handles cryptography, what issues are in scope, and what no client-side defense can stop.
 
 ## How cryptography is built
 
 - **Rust core & C ABI (`vs-ffi`):** All 8 core workspace crates (`vs-crypto`, `vs-vault`, `vs-watermark`, `vs-3d`, `vs-server`, `vs-nl`, `vs-mcp`, and the CLI) forbid `unsafe` Rust and use [`ring`](https://github.com/briansmith/ring) (BoringSSL assembly) for encryption, key exchange, hashing, and random numbers. Keys are cleared from memory on drop, and file writes stage to a `0600` temporary file before replacing the destination. A thin C ABI shim crate (`crates/vs-ffi`, building `libvibeslayer`) exposes those same `ring`-backed routines to C/C++, Go (`cgo`), and the native desktop/mobile/ELF reference kits.
 - **Node.js and browser WASM:** Node.js packages use Node's built-in OpenSSL and WebCrypto APIs. The standalone browser WebAssembly key vault (`crates/vs-web-wasm`, using minimal `unsafe` for WASM memory allocation) uses constant-time RustCrypto `aes-gcm` with `zeroize` key clearing on drop.
-- **Server limits:** The built-in HTTP server (`vs-server`) enforces request body size limits (`16 KiB` JSON, `4 MiB` image uploads), 20-second timeouts, render concurrency limits, image decompression caps (`2048x2048` / `32 MiB`), scoped bearer tokens with replay checks, and trusted-proxy IP ranges (CIDR).
+- **Server limits:** The built-in HTTP server (`vs-server`) enforces request body size limits (`16 KiB` JSON, `4 MiB` image uploads), 20-second timeouts, render concurrency limits, image decompression caps (`2048x2048` / `32 MiB`), scoped bearer tokens with in-memory per-process replay checks (`used_jtis`) and session/rate state, and trusted-proxy IP ranges (CIDR). Sticky sessions help route active sessions across replicas, but each process maintains its own `used_jtis` cache; use a single origin (or shared replay enforcement at the edge) when global single-use grant protection is required.
 
 > [!NOTE]
 > **Audit status:** While the underlying primitives in Rust (`ring`, RustCrypto `aes-gcm`) and Node.js OpenSSL/WebCrypto are widely audited, VibeSlayer's higher-level file formats (`VSPK3 v2`, `.vsweb v2`, `VSR2`), C ABI shim (`vs-ffi`), Go bindings, WASM vault, and servers have not had a formal third-party security audit. Evaluate this before regulated or high-assurance deployments.
@@ -23,8 +23,8 @@ This page explains how VibeSlayer (`v2.9.1`) handles cryptography, what issues a
 ## Known limits (out of scope)
 
 - **Attacker-controlled browsers or devices:** Any JavaScript or asset decrypted inside a browser that an attacker fully controls can be read from RAM. Keep real secrets and proprietary geometry on your server (`serve-3d` or `vibeslayer-policy-kit` `server-only`).
-- **Camera or screen recording:** Server-side 3D streaming prevents mesh and shader extraction because raw 3D data never leaves the server. Invisible watermarks help trace leaked screenshots back to a user, even after cropping, scaling, or JPEG recompression, but no tool can stop someone from photographing a screen.
-- **Root access on the host:** Local `0600` key files and memory zeroing cannot defend against a root or kernel debugger (`ptrace`) on the machine running the CLI.
+- **Camera or screen recording:** Server-side 3D streaming prevents mesh and shader extraction because raw 3D data never leaves the server. Invisible watermarks help trace leaked screenshots back to a user after moderate cropping, scaling, or JPEG recompression (heavy blur, extreme downscaling, or strong geometric distortion degrades recovery), and no tool can stop someone from photographing a screen.
+- **Root access on the host:** Local `0600` key files (or owner-only NTFS directory ACLs on Windows) and memory zeroing cannot defend against a root or kernel debugger (`ptrace`) on the machine running the CLI.
 
 ## Verifying official releases
 
@@ -35,9 +35,9 @@ sha256sum --ignore-missing -c SHA256SUMS.txt
 cosign verify-blob \
   --bundle SHA256SUMS.txt.sigstore.json \
   --certificate-identity-regexp '^https://github\.com/HusX99/vibe-slayer/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' \
-  --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
   SHA256SUMS.txt
-gh attestation verify ./vibe-slayer-v<ver>-x86_64-unknown-linux-musl.tar.gz --repo HusX99/vibe-slayer
+gh attestation verify ./vibe-slayer-v2.9.2-x86_64-unknown-linux-musl.tar.gz --repo HusX99/vibe-slayer
 ```
 
 ## Reporting a vulnerability & response SLA

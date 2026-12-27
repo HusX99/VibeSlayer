@@ -4,7 +4,7 @@
 class VibeSlayer < Formula
   desc "Anti-vibe-RE CLI: ring-backed AEAD vaults, sealed web/3D servers, and blind leak tracing"
   homepage "https://vibeslayer.temperature0.org"
-  version "2.9.1"
+  version "2.9.2"
   license "Apache-2.0"
 
   on_macos do
