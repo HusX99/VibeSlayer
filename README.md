@@ -30,13 +30,25 @@
 
 </div>
 
+<details id="why-vibeslayer" open>
+<summary>
+
 ## Why VibeSlayer
+
+</summary>
 
 Shipping a standard web app, AI model, or compiled binary hands every user—and every **vibe reverse engineering** agent running [`reverse-engineer-anything`](https://github.com/morluto/rea)—readable files that take minutes to unpack, inspect, and clone. Heavy obfuscation slows down real users and still collapses under automated tools.
 
 **Think of VibeSlayer as a locked glass display case instead of handing visitors your blueprints.** VibeSlayer seals shipped web bundles and large files with authenticated encryption, keeps sensitive business logic and raw 3D models on your server instead of sending them to the browser, and embeds invisible forensic watermarks into streamed views so authorized leaks still trace back to their source.
 
+</details>
+
+<details id="quickstart" open>
+<summary>
+
 ## Quickstart
+
+</summary>
 
 Install the prebuilt CLI:
 
@@ -73,7 +85,14 @@ vibe-slayer vault seal "./my-asset.bin" -o "./my-asset.vsp3" --key-file "./vault
 > [!TIP]
 > Prefer plain English? Run `vibe-slayer explain "protect website ./dist"` to preview exact commands without touching files. Need Docker, Homebrew, Scoop, WinGet, AUR, `.deb`/`.rpm`/`.apk`, or source builds? See [Packaging Guide](docs/PACKAGING.md).
 
+</details>
+
+<details id="how-it-works">
+<summary>
+
 ## How it works
+
+</summary>
 
 <p align="center">
   <picture>
@@ -88,19 +107,22 @@ vibe-slayer vault seal "./my-asset.bin" -o "./my-asset.vsp3" --key-file "./vault
 - **Server-side logic & 3D streaming:** Keep private business formulas and raw 3D models on your server, streaming only rendered frames stamped with invisible forensic leak watermarks.
 - **Repo secret scanning & health checks:** Catch hardcoded credentials before you push (`scan`, with GitHub Code Scanning / SARIF output) and run built-in container health checks (`doctor --probe`) from the same single binary.
 
-<details>
-  <summary><strong>Full architecture diagram</strong></summary>
-  <br />
-  <p align="center">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/vibeslayer-arch-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="assets/vibeslayer-arch-light.svg" />
-      <img src="assets/vibeslayer-arch-light.svg" alt="VibeSlayer Architecture: Build and Seal, Trusted Server, Trust Boundary, and Client execution" width="100%" />
-    </picture>
-  </p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/vibeslayer-arch-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/vibeslayer-arch-light.svg" />
+    <img src="assets/vibeslayer-arch-light.svg" alt="VibeSlayer Architecture: Build and Seal, Trusted Server, Trust Boundary, and Client execution" width="100%" />
+  </picture>
+</p>
+
 </details>
 
+<details id="benchmarks">
+<summary>
+
 ## Benchmarks
+
+</summary>
 
 ### Live `reverse-engineer-anything` (REA) test (`v2.9.2`, `rea-agents` v6.9.0, 2026-12-27)
 
@@ -124,7 +146,14 @@ Full REA signal details, archived tool comparisons, and local reproduction comma
 > [!NOTE]
 > Client-side encryption protects assets at rest and in transit, not against an attacker who controls the browser or host after unlock—keep true secrets and raw 3D geometry on your server. The built-in server (`vs-server`) keeps replay and rate state in memory per process (use a single origin for global single-use token replay protection, and pair with edge rate limiting), and read [SECURITY.md](SECURITY.md) for known limits.
 
+</details>
+
+<details id="ecosystem">
+<summary>
+
 ## Ecosystem
+
+</summary>
 
 Use VibeSlayer standalone, or pair it with VeilBreak and ProxySnare for full edge-to-asset defense:
 
@@ -134,7 +163,14 @@ Use VibeSlayer standalone, or pair it with VeilBreak and ProxySnare for full edg
 | [VeilBreak](https://github.com/HusX99/veilbreak) | Silently block AI browser agents, headless scrapers, and stealth browsers | Node.js 20+ (0 deps) |
 | [ProxySnare](https://github.com/HusX99/proxysnare) | Stop Burp Suite, Caido Repeater, `curl`, and API request tampering | Node.js 20+ (0 deps) |
 
+</details>
+
+<details id="ai-agent-skill">
+<summary>
+
 ## AI Agent Skill
+
+</summary>
 
 Install the VibeSlayer ecosystem skill for Claude Code, Cursor, Codex, Copilot, or Antigravity:
 
@@ -144,7 +180,14 @@ npx skills add HusX99/vibe-slayer
 
 [View on skills.sh](https://skills.sh/husx99/vibe-slayer/vibe-slayer) &nbsp;&bull;&nbsp; [Skill Source](skills/vibe-slayer/SKILL.md) &nbsp;&bull;&nbsp; Built-in stdio MCP server: [`vibe-slayer mcp`](docs/cli-and-configuration.md#mcp-server-mcp)
 
+</details>
+
+<details id="documentation">
+<summary>
+
 ## Documentation
+
+</summary>
 
 - [Beginner's Guide](docs/getting-started-beginners.md) — Plain-English commands and step-by-step recipes
 - [CLI & Configuration](docs/cli-and-configuration.md) — Every subcommand, flag, key input, and MCP server config
@@ -157,8 +200,17 @@ npx skills add HusX99/vibe-slayer
 - [Packaging & Verification](docs/PACKAGING.md) — Install channels, Docker, `systemd`, release signatures, and source builds
 - [Security Policy](SECURITY.md) — Cryptography overview, audit status, known limits, and vulnerability reporting
 
+</details>
+
+<details id="license">
+<summary>
+
 ## License
 
+</summary>
+
 Apache License 2.0. See [LICENSE](LICENSE).
+
+</details>
 
 <p align="right"><a href="#top">Back to top</a></p>
