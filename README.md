@@ -30,7 +30,7 @@
 
 </div>
 
-<details id="why-vibeslayer" open>
+<details open>
 <summary>
 
 ## Why VibeSlayer
@@ -43,7 +43,7 @@ Shipping a standard web app, AI model, or compiled binary hands every user—and
 
 </details>
 
-<details id="quickstart" open>
+<details open>
 <summary>
 
 ## Quickstart
@@ -82,12 +82,11 @@ vibe-slayer keygen -o "./vault.key"
 vibe-slayer vault seal "./my-asset.bin" -o "./my-asset.vsp3" --key-file "./vault.key" --asset-id "asset-v1"
 ```
 
-> [!TIP]
-> Prefer plain English? Run `vibe-slayer explain "protect website ./dist"` to preview exact commands without touching files. Need Docker, Homebrew, Scoop, WinGet, AUR, `.deb`/`.rpm`/`.apk`, or source builds? See [Packaging Guide](docs/PACKAGING.md).
+> **Tip:** Prefer plain English? Run `vibe-slayer explain "protect website ./dist"` to preview exact commands without touching files. Need Docker, Homebrew, Scoop, WinGet, AUR, `.deb`/`.rpm`/`.apk`, or source builds? See [Packaging Guide](docs/PACKAGING.md).
 
 </details>
 
-<details id="how-it-works">
+<details>
 <summary>
 
 ## How it works
@@ -117,7 +116,7 @@ vibe-slayer vault seal "./my-asset.bin" -o "./my-asset.vsp3" --key-file "./vault
 
 </details>
 
-<details id="benchmarks">
+<details>
 <summary>
 
 ## Benchmarks
@@ -143,12 +142,11 @@ vibe-slayer vault seal "./my-asset.bin" -o "./my-asset.vsp3" --key-file "./vault
 
 Full REA signal details, archived tool comparisons, and local reproduction commands (`node benchmarks/run-vault-bench.js --size-mb 256`) live in [`docs/vision-and-benchmarks.md`](docs/vision-and-benchmarks.md).
 
-> [!NOTE]
-> Client-side encryption protects assets at rest and in transit, not against an attacker who controls the browser or host after unlock—keep true secrets and raw 3D geometry on your server. The built-in server (`vs-server`) keeps replay and rate state in memory per process (use a single origin for global single-use token replay protection, and pair with edge rate limiting), and read [SECURITY.md](SECURITY.md) for known limits.
+> **Note:** Client-side encryption protects assets at rest and in transit, not against an attacker who controls the browser or host after unlock—keep true secrets and raw 3D geometry on your server. The built-in server (`vs-server`) keeps replay and rate state in memory per process (use a single origin for global single-use token replay protection, and pair with edge rate limiting), and read [SECURITY.md](SECURITY.md) for known limits.
 
 </details>
 
-<details id="ecosystem">
+<details>
 <summary>
 
 ## Ecosystem
@@ -165,7 +163,7 @@ Use VibeSlayer standalone, or pair it with VeilBreak and ProxySnare for full edg
 
 </details>
 
-<details id="ai-agent-skill">
+<details>
 <summary>
 
 ## AI Agent Skill
@@ -182,7 +180,7 @@ npx skills add HusX99/vibe-slayer
 
 </details>
 
-<details id="documentation">
+<details>
 <summary>
 
 ## Documentation
@@ -202,7 +200,7 @@ npx skills add HusX99/vibe-slayer
 
 </details>
 
-<details id="license">
+<details>
 <summary>
 
 ## License
