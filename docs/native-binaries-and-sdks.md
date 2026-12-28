@@ -59,7 +59,7 @@ How `VSPK3 v2` works in plain terms:
 | `vibeslayer-native-core` | [`vibeslayer-native-core/`](../vibeslayer-native-core/README.md) | Makefile wrapper, Go and C99 `VSPK3` SDKs, and polyglot interop tests |
 | `vibeslayer-suite` | [`vibeslayer-suite/`](../vibeslayer-suite/README.md) | Zero-dependency Node.js toolkit for Web, WASM, 3D, `.vsra` AI weights, plus Native Linux / Desktop / Mobile Reference Kits |
 | `vibeslayer-policy-kit` | [`vibeslayer-policy-kit/`](../vibeslayer-policy-kit/README.md) | Zero-dependency Node.js policy gateway (`server-only`, `public-preview`, `client-sealed`) |
-| `skills/vibe-slayer` | [`skills/vibe-slayer/SKILL.md`](../skills/vibe-slayer/SKILL.md) | Coding-agent skill for choosing and verifying the VibeSlayer stack |
+| `skills/` | [`skills/vibe-slayer/SKILL.md`](../skills/vibe-slayer/SKILL.md) | Modular coding-agent skills (`vibe-slayer`, `vibe-slayer-web`, `vibe-slayer-vault`, `vibe-slayer-3d`, `vibe-slayer-audit-mcp`) |
 
 ## 3. Native SDK examples
 

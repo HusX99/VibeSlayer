@@ -244,8 +244,8 @@ function buildRecommendation({
         ? [
             `# Generate VB_HANDOFF_KEY once and export that same value in both Terminal 1 (vibe-slayer serve) and Terminal 2 (veilbreak protect) — do NOT regenerate a second key`,
             `export VB_HANDOFF_KEY="$(openssl rand -hex 32)"`,
-            `# Terminal 1:\nVS_VEILBREAK_KEY="\${VB_HANDOFF_KEY:?Export VB_HANDOFF_KEY first}" vibe-slayer serve ./site.vsweb --bind 127.0.0.1:8780 --key-file ./site.key ${serveAuth}`,
-            `# Terminal 2 (first run \`export VB_HANDOFF_KEY='<same-value-from-terminal-1>'\`):\nVEILBREAK_UPSTREAM_SIGN_KEY="\${VB_HANDOFF_KEY:?Export the same VB_HANDOFF_KEY from Terminal 1}" veilbreak protect --target http://127.0.0.1:8780 --port 8081 --mode balanced --hardness ${preset} --paths /__vibeslayer/lease,/assets --ban-file ./veilbreak-bans.json --stealth --no-playground --no-debug-headers`,
+            `# Terminal 1:\nVS_VEILBREAK_KEY="\${VB_HANDOFF_KEY:?Export VB_HANDOFF_KEY first}" vibe-slayer serve ./site.vsweb --bind 127.0.0.1:8780 --key-file ./site.key --trust-proxy 127.0.0.1/32 ${serveAuth}`,
+            `# Terminal 2 (first run \`export VB_HANDOFF_KEY='<same-value-from-terminal-1>'\`):\nVEILBREAK_UPSTREAM_SIGN_KEY="\${VB_HANDOFF_KEY:?Export the same VB_HANDOFF_KEY from Terminal 1}" veilbreak protect --target http://127.0.0.1:8780 --port 8081 --mode balanced --hardness ${preset} --paths /__vibeslayer/lease,/assets --trust-proxy <proxy-cidrs,e.g.127.0.0.1,10.0.0.0/8> --ban-file ./veilbreak-bans.json --stealth --no-playground --no-debug-headers`,
           ]
         : [
             `vibe-slayer serve ./site.vsweb --bind 127.0.0.1:8780 --key-file ./site.key ${serveAuth}`,
@@ -272,7 +272,7 @@ function buildRecommendation({
     }
     const mode = exposure === "authenticated" ? "strict" : "balanced";
     commands.push(
-      `PROXYSNARE_SECRET="$(openssl rand -hex 32)" proxysnare protect --target <api-origin,e.g.http://127.0.0.1:3000> --port 8080 --paths <api-prefixes,e.g./api,/v1> --mode ${mode} --hardness ${preset} --stealth --no-debug-headers --ban-file ./proxysnare-bans.json`
+      `PROXYSNARE_SECRET="$(openssl rand -hex 32)" proxysnare protect --target <api-origin,e.g.http://127.0.0.1:3000> --port 8080 --paths <api-prefixes,e.g./api,/v1> --mode ${mode} --hardness ${preset} --trust-proxy <proxy-cidrs,e.g.127.0.0.1,10.0.0.0/8> --stealth --no-debug-headers --ban-file ./proxysnare-bans.json`
     );
   } else {
     skipped.push({ tool: "proxysnare API middleware", reason: "No HTTP API server target requested or detected" });

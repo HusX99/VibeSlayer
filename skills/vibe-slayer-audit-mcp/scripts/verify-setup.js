@@ -22,6 +22,10 @@ const FALLBACK_SKIPPED_CHECKS = [
   "UX_BROKEN_LOCAL_ASSET",
   "UX_HERO_CONTRAST",
   "UX_TABLET_HERO_CONTRAST",
+  "VSWEB_CSP_INLINE_EVENT_HANDLER",
+  "VSWEB_CSP_EXTERNAL_SUBRESOURCE",
+  "VSWEB_CSP_EXTERNAL_CONNECT",
+  "VSWEB_CSP_DYNAMIC_EVAL",
 ];
 
 // Dynamically assembled patterns so static self-audits of this verifier never self-match.
@@ -495,7 +499,29 @@ function fallbackStaticAudit(rootDir, strict) {
                 });
               }
             }
-          } catch {}
+          } catch {
+            // Dangling symlink: inspect link target statically so broken escapes/secret links cannot hide
+            try {
+              const linkRaw = fs.readlinkSync(full);
+              const parentReal = fs.realpathSync(path.dirname(full));
+              const resolvedLink = path.resolve(parentReal, linkRaw);
+              if (!resolvedLink.startsWith(canonRoot + path.sep) && resolvedLink !== canonRoot) {
+                findings.push({
+                  rule: "SEC_SYMLINK_ESCAPE",
+                  severity: "error",
+                  file: rel,
+                  message: `Dangling symlink ${rel} points outside site root`,
+                });
+              } else if (!inSealedDeploy(rel) && (isSecretName(full) || isSecretName(resolvedLink))) {
+                findings.push({
+                  rule: "SEC_EXPOSED_SECRETS_IN_WEBROOT",
+                  severity: "error",
+                  file: rel,
+                  message: `Dangling symlink ${rel} exposes sensitive filename inside webroot`,
+                });
+              }
+            } catch {}
+          }
         }
         continue;
       }

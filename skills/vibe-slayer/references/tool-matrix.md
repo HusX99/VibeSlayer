@@ -26,10 +26,7 @@ Use this reference when comparing tools, selecting hardness presets, or integrat
 | `hardened` *(recommended public default)* | `16..20` | Blocked | On (`<=135ms`) | `15m -> 2h -> 24h -> 7d`, `/24` at `3` IPs | Public high-value sites & APIs (**override `requireHumanKinematics: false` + sliding cross-route verified session cookie for silent UX**) |
 | `fortress` | `18..22` | Blocked | On (`<=95ms`) | `1h -> 24h -> 7d -> 30d`, `/24` at `2` IPs + tarpit | Active scraping siege where interactive friction is acceptable |
 
-## Language SDK Selection (`vibe-slayer`)
+## SDK & Module Routing
 
-- **Rust**: Workspace crates (`vs-crypto`, `vs-nl`, `vs-vault`, `vs-watermark`, `vs-3d`, `vs-server`, `vs-mcp`, `vibeslayer-core`) plus standalone browser WASM crate (`crates/vs-web-wasm`).
-- **Node.js / Express**: `vibeslayer-suite`, `vibeslayer-policy-kit`, `proxysnare` (`proxysnare/unified`, `proxysnare/polymorphic`, `proxysnare/rate-limit`), `veilbreak` (`veilbreak/rate-limit`).
-- **Go & C99 (`vibeslayer-native-core`)**:
-  - **Go** (`sdk_go/vibeslayer.go`): `VSPK3 v2 STREAM` (`AES-256-GCM` seal & unseal) + legacy `VSPK2`/`VSPK3 v1` interop.
-  - **C99** (`sdk_c/vibeslayer.h` + `libvibeslayer.{so,dylib,dll}`): `VSPK3 v2 STREAM` (`AES-256-GCM` & `ChaCha20-Poly1305` file and streaming-callback seal & unseal) + legacy `VSPK2`/`VSPK3 v1` interop.
+- **Vault & Native SDKs (Rust, C99, Go, Node.js, standalone browser WASM):** Load the `vibe-slayer-vault` skill.
+- **Server-Only API Policy Gateway (`vibeslayer-policy-kit`) & Sealed Web:** Load the `vibe-slayer-web` skill.

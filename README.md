@@ -163,13 +163,14 @@ Use VibeSlayer standalone, or pair it with VeilBreak and ProxySnare for full edg
 
 </summary>
 
-Install the VibeSlayer ecosystem skill for Claude Code, Cursor, Codex, Copilot, or Antigravity:
+Install the modular VibeSlayer skills (`vibe-slayer`, `vibe-slayer-web`, `vibe-slayer-vault`, `vibe-slayer-3d`, `vibe-slayer-audit-mcp`) for Claude Code, Cursor, Codex, Copilot, or Antigravity:
 
 ```bash
+# Install all modular skills (or pick one with --skill "vibe-slayer-web")
 npx skills add "HusX99/vibe-slayer"
 ```
 
-[View on skills.sh](https://skills.sh/husx99/vibe-slayer/vibe-slayer) &nbsp;&bull;&nbsp; [Skill Source](skills/vibe-slayer/SKILL.md) &nbsp;&bull;&nbsp; Built-in stdio MCP server: [`vibe-slayer mcp`](docs/cli-and-configuration.md#mcp-server-mcp)
+[View on skills.sh](https://skills.sh/husx99/vibe-slayer/vibe-slayer) &nbsp;&bull;&nbsp; [Skills Source](skills/vibe-slayer/SKILL.md) &nbsp;&bull;&nbsp; Built-in stdio MCP server: [`vibe-slayer mcp`](docs/cli-and-configuration.md#mcp-server-mcp)
 
 </details>
 

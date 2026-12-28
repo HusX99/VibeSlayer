@@ -3,6 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
@@ -597,58 +598,22 @@ test("Packaging templates, systemd unit, benchmark harness, OSS trust baseline, 
   );
 });
 
-test("Agent Skill conforms to agentskills.io specification and README exposes one-command install", () => {
-  const md = read("skills/vibe-slayer/SKILL.md").replace(/\r\n/g, "\n");
-  const fm = md.match(/^---\n([\s\S]*?)\n---\n/);
-  assert.ok(fm, "skills/vibe-slayer/SKILL.md must have YAML frontmatter");
-  const header = fm[1];
-  assert.match(header, /^name:\s*vibe-slayer$/m);
-  assert.match(header, /^license:\s*Apache-2\.0$/m);
-  const descMatch = header.match(/^description:\s*>-?\n((?:  .+\n?)+)/m);
-  assert.ok(descMatch, "SKILL.md must declare a non-empty description");
-  const descText = descMatch[1].replace(/^  /gm, "").trim();
-  assert.ok(descText.length >= 40 && descText.length <= 1024, `description length ${descText.length} out of bounds`);
-  const compatMatch = header.match(/^compatibility:\s*(.+)$/m);
-  const compatText = compatMatch ? compatMatch[1].trim() : "";
-  assert.ok(compatText.length > 0 && compatText.length <= 500, "compatibility must be 1..500 chars");
+test("Agent Skills conform to agentskills.io specification, stay modular, and README exposes one-command install", () => {
+  const expectedSkills = [
+    "vibe-slayer",
+    "vibe-slayer-web",
+    "vibe-slayer-vault",
+    "vibe-slayer-3d",
+    "vibe-slayer-audit-mcp",
+  ];
+  const skillsRoot = path.join(ROOT, "skills");
+  const actualSkills = fs
+    .readdirSync(skillsRoot, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name)
+    .sort();
+  assert.deepEqual(actualSkills, [...expectedSkills].sort(), "Modular skills directory set drift");
 
-  const bashCmds = [...md.matchAll(/```bash\n([\s\S]*?)```/g)]
-    .map((m) => m[1])
-    .join("\n")
-    .split("\n")
-    .filter((l) => !l.trim().startsWith("#"))
-    .join("\n");
-  assert.doesNotMatch(bashCmds, /(?:^|\s)--(?:key|secret|token)(?=$|\s|=)/, "SKILL.md must never pass raw secrets via argv flags");
-  assert.doesNotMatch(bashCmds, /\bALLOW_PLAYWRIGHT\b/, "SKILL.md must never enable ALLOW_PLAYWRIGHT in commands");
-  assert.ok(md.includes("SubtleCrypto"), "SKILL.md must accurately document WebCrypto SubtleCrypto for .vsweb v2");
-  for (const skillFile of [
-    "skills/vibe-slayer/SKILL.md",
-    "skills/vibe-slayer/references/tool-matrix.md",
-    "skills/vibe-slayer/references/ux-security-playbook.md",
-    "skills/vibe-slayer/scripts/recommend.js",
-  ]) {
-    assert.doesNotMatch(
-      read(skillFile),
-      /\.vsweb[^\n]*WASM\s+(?:worker|decrypt)|per-navigation\s+WASM/i,
-      `${skillFile} must not misdescribe .vsweb v2 as a WASM worker`
-    );
-  }
-
-  const lic = read("skills/vibe-slayer/LICENSE");
-  assert.ok(lic.includes("Apache License") && lic.includes("Version 2.0"));
-
-  const readme = read("README.md");
-  assert.doesNotMatch(readme, /img\.shields\.io/i, "README.md must not rely on external img.shields.io badges");
-  assert.ok(
-    readme.includes("https://github.com/HusX99/vibe-slayer/actions/workflows/ci.yml/badge.svg?branch=main"),
-    "README.md must use native GitHub Actions CI badge"
-  );
-  for (const badge of ["version.svg", "rust-safe.svg", "license.svg"]) {
-    assert.ok(fs.existsSync(path.join(ROOT, "assets", "badges", badge)), `Missing assets/badges/${badge}`);
-    assert.ok(readme.includes(`assets/badges/${badge}`), `README.md missing assets/badges/${badge}`);
-  }
-  assert.match(readme, /^## AI Agent Skill$/m);
-  assert.match(readme, /npx skills add (?:"HusX99\/vibe-slayer"|HusX99\/vibe-slayer)(?:\s|$)/);
   const assertCleanFencedCodeBlocks = (relPath, md) => {
     let fenceChar = null;
     let fenceLen = 0;
@@ -675,6 +640,103 @@ test("Agent Skill conforms to agentskills.io specification and README exposes on
     }
     assert.equal(fenceChar, null, `${relPath} has an unclosed fenced code block`);
   };
+
+  for (const name of expectedSkills) {
+    const skillDir = path.join(skillsRoot, name);
+    const md = read(`skills/${name}/SKILL.md`).replace(/\r\n/g, "\n");
+    const fm = md.match(/^---\n([\s\S]*?)\n---\n/);
+    assert.ok(fm, `skills/${name}/SKILL.md must have YAML frontmatter`);
+    const header = fm[1];
+    assert.match(header, new RegExp(`^name:\\s*${name}$`, "m"));
+    assert.match(header, /^license:\s*Apache-2\.0$/m);
+    const descMatch = header.match(/^description:\s*>-?\n((?:  .+\n?)+)/m);
+    assert.ok(descMatch, `skills/${name}/SKILL.md must declare a non-empty description`);
+    const descText = descMatch[1].replace(/^  /gm, "").trim();
+    assert.ok(descText.length >= 40 && descText.length <= 1024, `${name} description length ${descText.length} out of bounds`);
+    const compatMatch = header.match(/^compatibility:\s*(.+)$/m);
+    const compatText = compatMatch ? compatMatch[1].trim() : "";
+    assert.ok(compatText.length > 0 && compatText.length <= 500, `${name} compatibility must be 1..500 chars`);
+    assert.ok(md.split("\n").length <= 140, `skills/${name}/SKILL.md must stay modular and concise`);
+
+    const lic = read(`skills/${name}/LICENSE`);
+    assert.ok(lic.includes("Apache License") && lic.includes("Version 2.0"), `skills/${name}/LICENSE must be Apache-2.0`);
+
+    const refDir = path.join(skillDir, "references");
+    const refFiles = fs.existsSync(refDir)
+      ? fs.readdirSync(refDir).filter((f) => f.endsWith(".md")).map((f) => `skills/${name}/references/${f}`)
+      : [];
+    for (const relPath of [`skills/${name}/SKILL.md`, ...refFiles]) {
+      const content = read(relPath).replace(/\r\n/g, "\n");
+      assertCleanFencedCodeBlocks(relPath, content);
+      const bashCmds = [...content.matchAll(/```bash\n([\s\S]*?)```/g)]
+        .map((m) => m[1])
+        .join("\n")
+        .split("\n")
+        .filter((l) => !l.trim().startsWith("#"))
+        .join("\n");
+      assert.doesNotMatch(
+        bashCmds,
+        /(?:^|\s)--(?:key|secret|token|require-veilbreak-key|upstream-sign-key)(?=$|\s|=)/,
+        `${relPath} must never pass raw secrets via argv flags`
+      );
+      assert.doesNotMatch(bashCmds, /\bALLOW_PLAYWRIGHT\b/, `${relPath} must never enable ALLOW_PLAYWRIGHT`);
+      assert.doesNotMatch(
+        content,
+        /\.vsweb[^\n]*WASM\s+(?:worker|decrypt)|per-navigation\s+WASM/i,
+        `${relPath} must not misdescribe .vsweb v2 as a WASM worker`
+      );
+      const canonSkillDir = fs.realpathSync(skillDir);
+      for (const m of content.matchAll(/\]\(([^)\s]+)\)/g)) {
+        const target = m[1].split("#")[0];
+        if (!target || /^(?:https?:|mailto:)/i.test(target)) continue;
+        assert.ok(!target.split("/").includes(".."), `${relPath} must stay self-contained without parent '..' segments`);
+        const resolved = path.resolve(path.dirname(path.join(ROOT, relPath)), target);
+        assert.ok(fs.existsSync(resolved), `${relPath} broken link '${target}'`);
+        assert.ok(fs.realpathSync(resolved).startsWith(canonSkillDir + path.sep), `${relPath} escaping link '${target}'`);
+      }
+    }
+  }
+  assert.ok(read("skills/vibe-slayer-web/SKILL.md").includes("SubtleCrypto"), "vibe-slayer-web must accurately document SubtleCrypto for .vsweb v2");
+  assert.doesNotMatch(
+    read("skills/vibe-slayer/scripts/recommend.js"),
+    /\.vsweb[^\n]*WASM\s+(?:worker|decrypt)|per-navigation\s+WASM/i,
+    "skills/vibe-slayer/scripts/recommend.js must not misdescribe .vsweb v2 as a WASM worker"
+  );
+
+  // Verify standalone `--skill vibe-slayer` execution of self-test.js passes outside the repo even when CI=true
+  const standaloneTmp = fs.mkdtempSync(path.join(os.tmpdir(), "vs_standalone_skill_"));
+  try {
+    const standaloneSkill = path.join(standaloneTmp, "vibe-slayer");
+    fs.cpSync(path.join(skillsRoot, "vibe-slayer"), standaloneSkill, { recursive: true });
+    const standaloneOut = execFileSync(process.execPath, [path.join(standaloneSkill, "scripts", "self-test.js")], {
+      encoding: "utf8",
+      env: { ...process.env, CI: "true" },
+    });
+    assert.match(standaloneOut, /standalone mode/i, "self-test.js must pass cleanly in standalone install mode even under CI=true");
+  } finally {
+    fs.rmSync(standaloneTmp, { recursive: true, force: true });
+  }
+  // Verify repo-suite self-test (validates all 5 skills + dynamic live CLI/MCP parity when binary exists)
+  execFileSync(process.execPath, [path.join(skillsRoot, "vibe-slayer", "scripts", "self-test.js"), "--suite"], {
+    encoding: "utf8",
+    env: { ...process.env, CI: "" },
+  });
+
+  const readme = read("README.md");
+  assert.doesNotMatch(readme, /img\.shields\.io/i, "README.md must not rely on external img.shields.io badges");
+  assert.ok(
+    readme.includes("https://github.com/HusX99/vibe-slayer/actions/workflows/ci.yml/badge.svg?branch=main"),
+    "README.md must use native GitHub Actions CI badge"
+  );
+  for (const badge of ["version.svg", "rust-safe.svg", "license.svg"]) {
+    assert.ok(fs.existsSync(path.join(ROOT, "assets", "badges", badge)), `Missing assets/badges/${badge}`);
+    assert.ok(readme.includes(`assets/badges/${badge}`), `README.md missing assets/badges/${badge}`);
+  }
+  assert.match(readme, /^## AI Agent Skill$/m);
+  assert.match(readme, /npx skills add (?:"HusX99\/vibe-slayer"|HusX99\/vibe-slayer)(?:\s|$)/);
+  for (const name of expectedSkills) {
+    assert.ok(readme.includes(`\`${name}\``), `README.md AI Agent Skill section must list modular skill '${name}'`);
+  }
   const docFiles = fs.readdirSync(path.join(ROOT, "docs")).filter((f) => f.endsWith(".md")).map((f) => path.join("docs", f));
   for (const relPath of ["README.md", ...docFiles]) {
     assertCleanFencedCodeBlocks(relPath, read(relPath));
