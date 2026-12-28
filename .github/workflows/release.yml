@@ -988,7 +988,7 @@ jobs:
             --arg tag "$REF_NAME" \
             --arg sha "$WIN_X64_SHA" \
             '.version = $ver
-             | .architecture."64bit".url = "https://github.com/HusX99/vibe-slayer/releases/download/\($tag)/vibe-slayer-\($tag)-x86_64-pc-windows-msvc.zip"
+             | .architecture."64bit".url = "https://github.com/HusX99/VibeSlayer/releases/download/\($tag)/vibe-slayer-\($tag)-x86_64-pc-windows-msvc.zip"
              | .architecture."64bit".hash = $sha
              | .architecture."64bit".extract_dir = "vibe-slayer-\($tag)-x86_64-pc-windows-msvc"' \
             packaging/scoop/vibe-slayer.json > "${tmpdir}/scoop-bucket/bucket/vibe-slayer.json"
@@ -1080,7 +1080,7 @@ jobs:
             "$(printf '\t')pkgdesc = Anti-vibe-RE CLI: ring-backed AEAD vaults, sealed web/3D servers, and blind leak tracing" \
             "$(printf '\t')pkgver = ${AUR_PKGVER}" \
             "$(printf '\t')pkgrel = 1" \
-            "$(printf '\t')url = https://github.com/HusX99/vibe-slayer" \
+            "$(printf '\t')url = https://github.com/HusX99/VibeSlayer" \
             "$(printf '\t')arch = x86_64" \
             "$(printf '\t')arch = aarch64" \
             "$(printf '\t')license = Apache-2.0" \
@@ -1088,9 +1088,9 @@ jobs:
             "$(printf '\t')conflicts = vibe-slayer" \
             "$(printf '\t')options = !strip" \
             "$(printf '\t')options = !debug" \
-            "$(printf '\t')source_x86_64 = https://github.com/HusX99/vibe-slayer/releases/download/${REF_NAME}/vibe-slayer-${REF_NAME}-x86_64-unknown-linux-musl.tar.gz" \
+            "$(printf '\t')source_x86_64 = https://github.com/HusX99/VibeSlayer/releases/download/${REF_NAME}/vibe-slayer-${REF_NAME}-x86_64-unknown-linux-musl.tar.gz" \
             "$(printf '\t')sha256sums_x86_64 = ${LINUX_X64_SHA}" \
-            "$(printf '\t')source_aarch64 = https://github.com/HusX99/vibe-slayer/releases/download/${REF_NAME}/vibe-slayer-${REF_NAME}-aarch64-unknown-linux-musl.tar.gz" \
+            "$(printf '\t')source_aarch64 = https://github.com/HusX99/VibeSlayer/releases/download/${REF_NAME}/vibe-slayer-${REF_NAME}-aarch64-unknown-linux-musl.tar.gz" \
             "$(printf '\t')sha256sums_aarch64 = ${LINUX_ARM64_SHA}" \
             "" \
             "pkgname = vibe-slayer-bin" > "${work_dir}/aur/.SRCINFO"
@@ -1146,7 +1146,7 @@ jobs:
           chmod 0755 "$KOMAC_BIN"
           "$KOMAC_BIN" update HusX99.VibeSlayer \
             --version "$VERSION" \
-            --urls "https://github.com/HusX99/vibe-slayer/releases/download/${REF_NAME}/vibe-slayer-${REF_NAME}-x86_64-pc-windows-msvc.zip" \
+            --urls "https://github.com/HusX99/VibeSlayer/releases/download/${REF_NAME}/vibe-slayer-${REF_NAME}-x86_64-pc-windows-msvc.zip" \
             --submit
           echo "status=submitted (HusX99.VibeSlayer)" >> "$GITHUB_OUTPUT"
 

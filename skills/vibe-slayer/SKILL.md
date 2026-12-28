@@ -35,14 +35,14 @@ vibe-slayer demo --json
 
 ## Modular Skill Routing
 
-Install all VibeSlayer modules together (`npx skills add "HusX99/vibe-slayer"`) or install a single module with `--skill "<name>"`. Full tool comparison and hardness presets live in [references/tool-matrix.md](references/tool-matrix.md).
+Install all VibeSlayer modules together (`npx skills add "HusX99/VibeSlayer"`) or install a single module with `--skill "<name>"`. Full tool comparison and hardness presets live in [references/tool-matrix.md](references/tool-matrix.md).
 
 | Task / Asset | Focused Skill Module | Install Target |
 | :--- | :--- | :--- |
-| Static sites, SPAs (`.vsweb v2`), `vibeslayer-policy-kit`, silent UX | `vibe-slayer-web` | `HusX99/vibe-slayer` |
-| AI model weights, native binaries (`VSPK3 v2`), Rust/Go/C99/Node/WASM SDKs | `vibe-slayer-vault` | `HusX99/vibe-slayer` |
-| Server-rendered 3D `.glb` streaming, anti-3DGS, blind forensic tracing | `vibe-slayer-3d` | `HusX99/vibe-slayer` |
-| `audit-ux`, SARIF `scan`, `doctor --probe`, `vibe-slayer mcp` server | `vibe-slayer-audit-mcp` | `HusX99/vibe-slayer` |
+| Static sites, SPAs (`.vsweb v2`), `vibeslayer-policy-kit`, silent UX | `vibe-slayer-web` | `HusX99/VibeSlayer` |
+| AI model weights, native binaries (`VSPK3 v2`), Rust/Go/C99/Node/WASM SDKs | `vibe-slayer-vault` | `HusX99/VibeSlayer` |
+| Server-rendered 3D `.glb` streaming, anti-3DGS, blind forensic tracing | `vibe-slayer-3d` | `HusX99/VibeSlayer` |
+| `audit-ux`, SARIF `scan`, `doctor --probe`, `vibe-slayer mcp` server | `vibe-slayer-audit-mcp` | `HusX99/VibeSlayer` |
 | Anti-stealth browser gate (Playwright, Puppeteer, Firecrawl, CDP forks) | `veilbreak`, `veilbreak-protect`, `veilbreak-mcp-triage` | `HusX99/veilbreak` |
 | Anti-Repeater & MITM API shield (Burp, Caido, curl replay, `PS_ECDH_V2`) | `proxysnare`, `proxysnare-protect`, `proxysnare-mcp-triage` | `HusX99/proxysnare` |
 | Local or 2-to-100+ host high-ratio `.sqz v3` archive compression | `crushgrid`, `crushgrid-cluster` | `HusX99/crushgrid` |

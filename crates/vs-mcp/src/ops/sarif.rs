@@ -155,7 +155,7 @@ pub fn build_sarif_210(root: &Path, items: &[SarifItem]) -> serde_json::Value {
                 "driver": {
                     "name": "vibe-slayer",
                     "version": VERSION,
-                    "informationUri": "https://github.com/HusX99/vibe-slayer",
+                    "informationUri": "https://github.com/HusX99/VibeSlayer",
                     "rules": rules
                 }
             },

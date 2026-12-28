@@ -4,11 +4,11 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HusX99/vibe-slayer.git",
+    "url": "git+https://github.com/HusX99/VibeSlayer.git",
     "directory": "vibeslayer-suite"
   },
   "bugs": {
-    "url": "https://github.com/HusX99/vibe-slayer/issues"
+    "url": "https://github.com/HusX99/VibeSlayer/issues"
   },
   "homepage": "https://vibeslayer.temperature0.org",
   "publishConfig": {

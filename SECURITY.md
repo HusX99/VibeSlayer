@@ -32,7 +32,7 @@ Every GitHub Release ships `SHA256SUMS.txt`, a keyless OIDC Cosign bundle (`SHA2
 
 ## Reporting a vulnerability & response SLA
 
-Report suspected security issues privately via [GitHub Security Advisories](https://github.com/HusX99/vibe-slayer/security/advisories/new). Include reproduction steps, the affected version, and the impact.
+Report suspected security issues privately via [GitHub Security Advisories](https://github.com/HusX99/VibeSlayer/security/advisories/new). Include reproduction steps, the affected version, and the impact.
 
 - **Acknowledgment:** Within **72 hours** of receiving a report.
 - **Initial triage & severity assessment:** Within **7 days**.

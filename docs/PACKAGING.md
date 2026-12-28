@@ -19,7 +19,7 @@ Every tagged GitHub Release (`v*`) publishes reproducible, signed binaries, nati
 
 ## Verify downloads & provenance
 
-Verify checksums, keyless OIDC Cosign signatures, and SLSA build provenance from [GitHub Releases](https://github.com/HusX99/vibe-slayer/releases):
+Verify checksums, keyless OIDC Cosign signatures, and SLSA build provenance from [GitHub Releases](https://github.com/HusX99/VibeSlayer/releases):
 
 ```bash
 VER="2.9.2"
@@ -30,12 +30,12 @@ if command -v sha256sum >/dev/null; then sha256sum --ignore-missing -c "SHA256SU
 # Verify keyless OIDC Cosign signature on SHA256SUMS.txt
 cosign verify-blob \
   --bundle "SHA256SUMS.txt.sigstore.json" \
-  --certificate-identity-regexp '^https://github\.com/HusX99/vibe-slayer/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' \
+  --certificate-identity-regexp '^https://github\.com/HusX99/(?:VibeSlayer|vibe-slayer)/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
   "SHA256SUMS.txt"
 
 # Verify GitHub SLSA build provenance attestation
-gh attestation verify "./vibe-slayer-v${VER}-x86_64-unknown-linux-musl.tar.gz" --repo "HusX99/vibe-slayer"
+gh attestation verify "./vibe-slayer-v${VER}-x86_64-unknown-linux-musl.tar.gz" --repo "HusX99/VibeSlayer"
 ```
 
 ## Install by platform
@@ -96,8 +96,8 @@ vibe-slayer --version
 Uses the root [`flake.nix`](../flake.nix):
 
 ```bash
-nix run "github:HusX99/vibe-slayer" -- demo
-nix profile install "github:HusX99/vibe-slayer"
+nix run "github:HusX99/VibeSlayer" -- demo
+nix profile install "github:HusX99/VibeSlayer"
 ```
 
 ### Rust (`crates.io` & `cargo-binstall`)
@@ -111,8 +111,8 @@ cargo install --locked "vibeslayer-core"
 ### Build from source (Git)
 
 ```bash
-git clone "https://github.com/HusX99/vibe-slayer.git"
-cd vibe-slayer
+git clone "https://github.com/HusX99/VibeSlayer.git"
+cd VibeSlayer
 cargo build --locked --release --bin vibe-slayer
 export PATH="$PWD/target/release:$PATH"
 vibe-slayer demo

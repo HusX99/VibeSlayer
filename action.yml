@@ -51,7 +51,7 @@ runs:
 
         ASSET="vibe-slayer-${VS_VERSION}-${TARGET}.${EXT}"
         MEMBER="vibe-slayer-${VS_VERSION}-${TARGET}/${BIN}"
-        BASE="https://github.com/HusX99/vibe-slayer/releases/download/${VS_VERSION}"
+        BASE="https://github.com/HusX99/VibeSlayer/releases/download/${VS_VERSION}"
         WORK="$(mktemp -d "${BASE_TMP}/vibeslayer-action.XXXXXX")"
         trap 'rm -rf "$WORK"' EXIT
 

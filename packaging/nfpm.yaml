@@ -12,7 +12,7 @@ description: |
   authenticated .vsweb v2 web bundles, server-side 3D pixel streaming, and blind forensic
   watermarking. Packaged as a statically linked musl ELF binary with the C99 FFI header.
 vendor: "HusX99"
-homepage: "https://github.com/HusX99/vibe-slayer"
+homepage: "https://github.com/HusX99/VibeSlayer"
 license: "Apache-2.0"
 contents:
   - src: "${BIN_PATH}"

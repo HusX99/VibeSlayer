@@ -335,11 +335,11 @@ test("Package manifests and Dockerfiles enforce OIDC provenance metadata, MSRV, 
     assert.equal(pkg.repository?.type, "git", `${dir} repository.type must be 'git'`);
     assert.equal(
       pkg.repository?.url,
-      "git+https://github.com/HusX99/vibe-slayer.git",
+      "git+https://github.com/HusX99/VibeSlayer.git",
       `${dir} repository.url must use normalized git+https URL for npm provenance`
     );
     assert.equal(pkg.repository?.directory, dir, `${dir} repository.directory must match monorepo path`);
-    assert.equal(pkg.bugs?.url, "https://github.com/HusX99/vibe-slayer/issues", `${dir} bugs.url must be set`);
+    assert.equal(pkg.bugs?.url, "https://github.com/HusX99/VibeSlayer/issues", `${dir} bugs.url must be set`);
     assert.equal(pkg.homepage, "https://vibeslayer.temperature0.org", `${dir} homepage must be set`);
     assert.equal(pkg.publishConfig?.access, "public", `${dir} publishConfig.access must be public`);
     assert.equal(pkg.publishConfig?.provenance, true, `${dir} publishConfig.provenance must be true`);
@@ -725,7 +725,7 @@ test("Agent Skills conform to agentskills.io specification, stay modular, and RE
   const readme = read("README.md");
   assert.doesNotMatch(readme, /img\.shields\.io/i, "README.md must not rely on external img.shields.io badges");
   assert.ok(
-    readme.includes("https://github.com/HusX99/vibe-slayer/actions/workflows/ci.yml/badge.svg?branch=main"),
+    readme.includes("https://github.com/HusX99/VibeSlayer/actions/workflows/ci.yml/badge.svg?branch=main"),
     "README.md must use native GitHub Actions CI badge"
   );
   for (const badge of ["version.svg", "rust-safe.svg", "license.svg"]) {
@@ -733,7 +733,7 @@ test("Agent Skills conform to agentskills.io specification, stay modular, and RE
     assert.ok(readme.includes(`assets/badges/${badge}`), `README.md missing assets/badges/${badge}`);
   }
   assert.match(readme, /^## AI Agent Skill$/m);
-  assert.match(readme, /npx skills add (?:"HusX99\/vibe-slayer"|HusX99\/vibe-slayer)(?:\s|$)/);
+  assert.match(readme, /npx skills add (?:"HusX99\/VibeSlayer"|HusX99\/VibeSlayer)(?:\s|$)/);
   for (const name of expectedSkills) {
     assert.ok(readme.includes(`\`${name}\``), `README.md AI Agent Skill section must list modular skill '${name}'`);
   }
@@ -741,6 +741,6 @@ test("Agent Skills conform to agentskills.io specification, stay modular, and RE
   for (const relPath of ["README.md", ...docFiles]) {
     assertCleanFencedCodeBlocks(relPath, read(relPath));
   }
-  assert.ok(readme.includes("https://skills.sh/husx99/vibe-slayer/vibe-slayer"));
+  assert.ok(readme.includes("https://skills.sh/husx99/vibeslayer/vibe-slayer"));
   assert.ok(readme.includes("(skills/vibe-slayer/SKILL.md)"));
 });

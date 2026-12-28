@@ -34,7 +34,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the project maintainers via [GitHub Security Advisories](https://github.com/HusX99/vibe-slayer/security/advisories/new) or repository contact channels. All complaints will be reviewed and investigated promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the project maintainers via [GitHub Security Advisories](https://github.com/HusX99/VibeSlayer/security/advisories/new) or repository contact channels. All complaints will be reviewed and investigated promptly and fairly.
 
 ## Attribution
 

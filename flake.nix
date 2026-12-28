@@ -39,7 +39,7 @@
 
             meta = with pkgs.lib; {
               description = "Anti-vibe-RE CLI: ring-backed AEAD vaults, sealed web/3D servers, and blind leak tracing";
-              homepage = "https://github.com/HusX99/vibe-slayer";
+              homepage = "https://github.com/HusX99/VibeSlayer";
               license = licenses.asl20;
               mainProgram = "vibe-slayer";
               platforms = platforms.unix;

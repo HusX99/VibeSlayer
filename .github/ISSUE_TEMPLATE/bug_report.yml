@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        If you believe you found a **security vulnerability**, please do **not** open a public issue. Report it privately via [GitHub Security Advisories](https://github.com/HusX99/vibe-slayer/security/advisories/new).
+        If you believe you found a **security vulnerability**, please do **not** open a public issue. Report it privately via [GitHub Security Advisories](https://github.com/HusX99/VibeSlayer/security/advisories/new).
   - type: input
     id: version
     attributes:

@@ -11,8 +11,8 @@
 <p><strong>Stop vibe reverse engineering: keep your shipped apps, models, and files encrypted until authorized use—and trace leaks back to the source.</strong></p>
 
 <p>
-  <a href="https://github.com/HusX99/vibe-slayer/releases"><img src="assets/badges/version.svg" alt="Release" /></a>
-  <a href="https://github.com/HusX99/vibe-slayer/actions/workflows/ci.yml"><img src="https://github.com/HusX99/vibe-slayer/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
+  <a href="https://github.com/HusX99/VibeSlayer/releases"><img src="assets/badges/version.svg" alt="Release" /></a>
+  <a href="https://github.com/HusX99/VibeSlayer/actions/workflows/ci.yml"><img src="https://github.com/HusX99/VibeSlayer/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
   <a href="SECURITY.md#how-cryptography-is-built"><img src="assets/badges/rust-safe.svg" alt="Core Crates Forbid Unsafe Rust" /></a>
   <a href="LICENSE"><img src="assets/badges/license.svg" alt="Apache-2.0 License" /></a>
 </p>
@@ -167,10 +167,10 @@ Install the modular VibeSlayer skills (`vibe-slayer`, `vibe-slayer-web`, `vibe-s
 
 ```bash
 # Install all modular skills (or pick one with --skill "vibe-slayer-web")
-npx skills add "HusX99/vibe-slayer"
+npx skills add "HusX99/VibeSlayer"
 ```
 
-[View on skills.sh](https://skills.sh/husx99/vibe-slayer/vibe-slayer) &nbsp;&bull;&nbsp; [Skills Source](skills/vibe-slayer/SKILL.md) &nbsp;&bull;&nbsp; Built-in stdio MCP server: [`vibe-slayer mcp`](docs/cli-and-configuration.md#mcp-server-mcp)
+[View on skills.sh](https://skills.sh/husx99/vibeslayer/vibe-slayer) &nbsp;&bull;&nbsp; [Skills Source](skills/vibe-slayer/SKILL.md) &nbsp;&bull;&nbsp; Built-in stdio MCP server: [`vibe-slayer mcp`](docs/cli-and-configuration.md#mcp-server-mcp)
 
 </details>
 
