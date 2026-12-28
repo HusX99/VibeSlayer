@@ -37,7 +37,7 @@
 
 </summary>
 
-Shipping a standard web app, AI model, or compiled binary hands every user—and every **vibe reverse engineering** agent running [`reverse-engineer-anything`](https://github.com/morluto/rea)—readable files that take minutes to unpack, inspect, and clone. Heavy obfuscation slows down real users and still collapses under automated tools.
+Shipping a standard web app, AI model, or compiled binary hands every user—and every **vibe reverse engineering** agent (such as [`reverse-engineer-anything`](https://github.com/morluto/rea))—readable files that take minutes to unpack, inspect, and clone. Heavy obfuscation slows down real users and still collapses under automated tools.
 
 **Think of VibeSlayer as a locked glass display case instead of handing visitors your blueprints.** VibeSlayer seals shipped web bundles and large files with authenticated encryption, keeps sensitive business logic and raw 3D models on your server instead of sending them to the browser, and embeds invisible forensic watermarks into streamed views so authorized leaks still trace back to their source.
 
@@ -152,7 +152,7 @@ Use VibeSlayer standalone, or pair it with VeilBreak and ProxySnare for full edg
 | :--- | :--- | :--- |
 | **VibeSlayer** *(this repo)* | Encrypt web bundles, models, and binaries; stream watermarked 3D; keep private logic server-side | Rust + C / Go / Node SDKs |
 | [VeilBreak](https://github.com/HusX99/veilbreak) | Silently block AI browser agents, headless scrapers, and stealth browsers | Node.js 20+ (0 deps) |
-| [ProxySnare](https://github.com/HusX99/proxysnare) | Stop Burp Suite, Caido Repeater, `curl`, and API request tampering | Node.js 20+ (0 deps) |
+| [ProxySnare](https://github.com/HusX99/proxysnare) | Stop intercepting proxies (such as Burp Suite or Caido), replay tools, and API request tampering | Node.js 20+ (0 deps) |
 
 </details>
 
