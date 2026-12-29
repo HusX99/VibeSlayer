@@ -16,6 +16,7 @@ jobs:
   preflight:
     name: Preflight Tag & Lockstep Version Check
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       version: ${{ steps.meta.outputs.version }}
       source_date_epoch: ${{ steps.meta.outputs.source_date_epoch }}
@@ -70,6 +71,14 @@ jobs:
     name: Validate Workspace & SDKs
     needs: [preflight]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: "2"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+      CARGO_PROFILE_RELEASE_STRIP: "none"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -98,21 +107,17 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.npm
-          key: vibeslayer-npm-tsc-${{ runner.os }}-${{ hashFiles('scripts/ci-typecheck.sh') }}
+          key: vibeslayer-npm-tsc-${{ runner.os }}-${{ hashFiles('.github/scripts/ci-typecheck.sh') }}
           restore-keys: |
             vibeslayer-npm-tsc-${{ runner.os }}-
 
-      - name: Rust clippy & workspace tests (thin-LTO release)
-        env:
-          CARGO_PROFILE_DEV_DEBUG: line-tables-only
-          CARGO_PROFILE_RELEASE_LTO: thin
-          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+      - name: Rust clippy & workspace tests (fast CI release profile)
         run: |
           set -euo pipefail
-          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo clippy --locked --workspace --all-targets --release -- -D warnings
           cargo test --locked --workspace --release
           cargo build --locked --release -p vs-ffi
-          cargo clippy --locked --manifest-path crates/vs-web-wasm/Cargo.toml --target wasm32-unknown-unknown -- -D warnings
+          cargo clippy --locked --release --manifest-path crates/vs-web-wasm/Cargo.toml --target wasm32-unknown-unknown -- -D warnings
           cargo test --locked --release --manifest-path crates/vs-web-wasm/Cargo.toml
           cargo build --locked --release --manifest-path crates/vs-web-wasm/Cargo.toml --target wasm32-unknown-unknown
 
@@ -121,13 +126,14 @@ jobs:
           set -euo pipefail
           (cd vibeslayer-suite && npm test)
           (cd vibeslayer-policy-kit && npm test)
-          bash scripts/ci-typecheck.sh
-          node --test scripts/ci-contracts.test.js
+          bash .github/scripts/ci-typecheck.sh
+          node --test .github/scripts/ci-contracts.test.js
 
   build-musl:
     name: Build Static musl (${{ matrix.target }})
     needs: [preflight]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -234,6 +240,7 @@ jobs:
     name: Build Baseline glibc (x86_64-unknown-linux-gnu / Debian 12)
     needs: [preflight]
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     container:
       image: rust:1-slim-bookworm
     steps:
@@ -313,6 +320,7 @@ jobs:
     name: Build (${{ matrix.target }})
     needs: [preflight]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -479,6 +487,7 @@ jobs:
     name: Package & Smoke-Test Native Linux Packages (.deb / .rpm / .apk)
     needs: [build-musl]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -510,24 +519,26 @@ jobs:
           APK_VERSION="$(printf '%s' "$VERSION" | sed 's/-\([a-zA-Z]*\)\.\([0-9]\)/-\1\2/')"
           export VERSION
 
+          NFPM_DIR="${RUNNER_TEMP}/nfpm"
+          mkdir -p "$NFPM_DIR"
           NFPM_URL="https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_x86_64.tar.gz"
           NFPM_SHA256="2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7"
-          curl -fsSL "$NFPM_URL" -o /tmp/nfpm.tar.gz
-          echo "${NFPM_SHA256}  /tmp/nfpm.tar.gz" | sha256sum -c -
-          tar -xzf /tmp/nfpm.tar.gz -C /tmp nfpm
-          /tmp/nfpm --version
+          curl -fsSL "$NFPM_URL" -o "${NFPM_DIR}/nfpm.tar.gz"
+          echo "${NFPM_SHA256}  ${NFPM_DIR}/nfpm.tar.gz" | sha256sum -c -
+          tar -xzf "${NFPM_DIR}/nfpm.tar.gz" -C "$NFPM_DIR" nfpm
+          "${NFPM_DIR}/nfpm" --version
 
           mkdir -p dist-packages
           for arch in amd64 arm64; do
             chmod 0755 "staging/${arch}/vibe-slayer"
             export ARCH="$arch"
             export BIN_PATH="staging/${arch}/vibe-slayer"
-            envsubst < packaging/nfpm.yaml > "/tmp/nfpm-${arch}.yaml"
+            envsubst < packaging/nfpm.yaml > "${NFPM_DIR}/nfpm-${arch}.yaml"
             for fmt in deb rpm; do
-              /tmp/nfpm package --config "/tmp/nfpm-${arch}.yaml" --packager "$fmt" --target dist-packages/
+              "${NFPM_DIR}/nfpm" package --config "${NFPM_DIR}/nfpm-${arch}.yaml" --packager "$fmt" --target dist-packages/
             done
-            VERSION="$APK_VERSION" envsubst < packaging/nfpm.yaml > "/tmp/nfpm-${arch}-apk.yaml"
-            /tmp/nfpm package --config "/tmp/nfpm-${arch}-apk.yaml" --packager apk --target dist-packages/
+            VERSION="$APK_VERSION" envsubst < packaging/nfpm.yaml > "${NFPM_DIR}/nfpm-${arch}-apk.yaml"
+            "${NFPM_DIR}/nfpm" package --config "${NFPM_DIR}/nfpm-${arch}-apk.yaml" --packager apk --target dist-packages/
           done
           ls -lh dist-packages/
 
@@ -611,6 +622,7 @@ jobs:
     needs: [validate, build-musl, build-linux-gnu, build-desktop, package-linux]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       status: ${{ steps.result.outputs.status }}
     permissions:
@@ -693,6 +705,7 @@ jobs:
     needs: [release]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     outputs:
       status: ${{ steps.result.outputs.status }}
     services:
@@ -883,6 +896,7 @@ jobs:
     needs: [release]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       status: ${{ steps.result.outputs.status }}
     permissions:
@@ -1011,6 +1025,7 @@ jobs:
     needs: [release]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       status: ${{ steps.result.outputs.status }}
     permissions:
@@ -1115,6 +1130,7 @@ jobs:
     needs: [release]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       status: ${{ steps.result.outputs.status }}
     permissions:
@@ -1155,6 +1171,10 @@ jobs:
     needs: [release]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
     outputs:
       status: ${{ steps.result.outputs.status }}
     permissions:
@@ -1269,6 +1289,7 @@ jobs:
     needs: [release]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       status: ${{ steps.result.outputs.status }}
     permissions:
@@ -1358,6 +1379,7 @@ jobs:
     needs: [preflight, release, publish-oci, sync-taps, publish-aur, publish-winget, publish-crates, publish-npm]
     if: always() && !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.release.result == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:

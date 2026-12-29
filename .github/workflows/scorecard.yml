@@ -19,6 +19,7 @@ jobs:
   analysis:
     name: OpenSSF Scorecard Supply-Chain Analysis
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       security-events: write
       id-token: write

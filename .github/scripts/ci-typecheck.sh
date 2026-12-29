@@ -7,7 +7,7 @@ TS_VERSION="${TS_VERSION:-5.9.3}"
 NODE_TYPES_VERSION="${NODE_TYPES_VERSION:-22.20.8}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
 TOOLS_DIR="$(mktemp -d)"
 PIDS=()

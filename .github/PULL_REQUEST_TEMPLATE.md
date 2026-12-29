@@ -6,7 +6,7 @@
 
 - [ ] `cargo fmt --all -- --check` and `cargo clippy --locked --workspace --all-targets -- -D warnings`
 - [ ] `cargo test --locked --workspace`
-- [ ] JS SDK tests + `bash scripts/ci-typecheck.sh` + `node --test scripts/ci-contracts.test.js` (if touched)
+- [ ] JS SDK tests + `bash .github/scripts/ci-typecheck.sh` + `node --test .github/scripts/ci-contracts.test.js` (if touched)
 - [ ] Added or updated regression tests covering the change
 
 ## Security & Compatibility

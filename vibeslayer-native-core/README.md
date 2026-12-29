@@ -1,6 +1,6 @@
-# `vibeslayer-native-core` (`v2.9.2`)
+# `vibeslayer-native-core` (`v2.9.3`)
 
-[Back to README](../README.md) | [Native Binaries & SDKs](../docs/native-binaries-and-sdks.md) | [Security Policy](../SECURITY.md)
+[Back to README](../README.md) | [Native Binaries & SDKs](../docs/native-binaries-and-sdks.md) | [Security Policy](../.github/SECURITY.md)
 
 The native core pairs the standalone **Rust CLI** (`vibe-slayer`) with compatible **Go** and **C99** SDKs for reading and writing encrypted `VSPK3 v2` vaults.
 

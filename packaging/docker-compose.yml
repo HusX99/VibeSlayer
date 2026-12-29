@@ -9,12 +9,12 @@
 #   2. Export your bundle key and a >= 32-byte shared handoff secret:
 #        export VIBESLAYER_KEY="$(cat ./site.key)"
 #        export VEILBREAK_UPSTREAM_SIGN_KEY="$(openssl rand -hex 32)"
-#   3. Start both services:
-#        docker compose up -d
+#   3. Start both services (from the repository root; override with VS_BUNDLE_PATH if stored elsewhere):
+#        docker compose -f packaging/docker-compose.yml up -d
 
 services:
   vibe-slayer:
-    image: ghcr.io/husx99/vibe-slayer:${VIBESLAYER_VERSION:-v2.9.2}
+    image: ghcr.io/husx99/vibe-slayer:${VIBESLAYER_VERSION:-v2.9.3}
     read_only: true
     security_opt:
       - no-new-privileges:true
@@ -24,7 +24,7 @@ services:
       VIBESLAYER_KEY: ${VIBESLAYER_KEY:?Set VIBESLAYER_KEY to your 64-hex-char .vsweb master key}
       VS_VEILBREAK_KEY: ${VEILBREAK_UPSTREAM_SIGN_KEY:?Set VEILBREAK_UPSTREAM_SIGN_KEY (>= 32 bytes)}
     volumes:
-      - ./site.vsweb:/srv/site.vsweb:ro
+      - ${VS_BUNDLE_PATH:-../site.vsweb}:/srv/site.vsweb:ro
     command:
       - serve
       - /srv/site.vsweb
@@ -42,7 +42,7 @@ services:
     restart: unless-stopped
 
   veilbreak:
-    image: ghcr.io/husx99/veilbreak:${VEILBREAK_VERSION:-v2.6.1}
+    image: ghcr.io/husx99/veilbreak:${VEILBREAK_VERSION:-v2.6.2}
     read_only: true
     security_opt:
       - no-new-privileges:true

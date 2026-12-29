@@ -827,7 +827,9 @@ function ensureVibeslayerFfi(opts = {}) {
     cargoArgs.push(...extraCargoArgs);
     if (panicAbort) {
       cargoEnv.CARGO_PROFILE_RELEASE_PANIC = "abort";
-      cargoEnv.CARGO_PROFILE_RELEASE_LTO = "thin";
+      if (!cargoEnv.CARGO_PROFILE_RELEASE_LTO) {
+        cargoEnv.CARGO_PROFILE_RELEASE_LTO = "thin";
+      }
     }
     const canRemapCflags =
       (targetPlatform === "linux" && process.platform === "linux" && gccSupportsFlag("-ffile-prefix-map=/a=/b")) ||

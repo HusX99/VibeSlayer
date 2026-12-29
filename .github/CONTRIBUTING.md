@@ -17,6 +17,8 @@ Prerequisites:
 cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
+# Optional supply-chain check (if cargo-deny is installed)
+cargo deny --locked --config .github/deny.toml check advisories bans licenses sources
 
 # Pure-Rust WASM vault
 cargo fmt --manifest-path crates/vs-web-wasm/Cargo.toml -- --check
@@ -25,8 +27,8 @@ cargo test --locked --release --manifest-path crates/vs-web-wasm/Cargo.toml
 # JS SDKs, strict TypeScript declarations, skill & CI contract checks
 (cd vibeslayer-policy-kit && npm test)
 (cd vibeslayer-suite && npm test)
-bash scripts/ci-typecheck.sh
-node --test scripts/ci-contracts.test.js
+bash .github/scripts/ci-typecheck.sh
+node --test .github/scripts/ci-contracts.test.js
 node skills/vibe-slayer/scripts/self-test.js
 ```
 

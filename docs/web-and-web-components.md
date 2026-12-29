@@ -88,7 +88,7 @@ Run `vibe-slayer audit-ux <PATH> --strict` (or `--format sarif` in CI) before de
 
 `vibe-slayer serve` handles encryption and lease delivery (`--mode observe` logs checks without blocking visitors by default). To actively block automated browsers, API replay tools, and scrapers in front of your site:
 
-- Put **[VeilBreak](https://github.com/HusX99/veilbreak)** in front to block Playwright, Puppeteer, Firecrawl, Selenium, and stealth browsers silently (enforcing `VS_VEILBREAK_KEY` / `VB_VERIFIED_V1` signed handoff on lease and asset routes—see [Deployment & Proxies](./deployment-and-security-proxies.md#1-recommended-production-stack) and [`docker-compose.yml`](../docker-compose.yml)).
+- Put **[VeilBreak](https://github.com/HusX99/veilbreak)** in front to block Playwright, Puppeteer, Firecrawl, Selenium, and stealth browsers silently (enforcing `VS_VEILBREAK_KEY` / `VB_VERIFIED_V1` signed handoff on lease and asset routes—see [Deployment & Proxies](./deployment-and-security-proxies.md#1-recommended-production-stack) and [`packaging/docker-compose.yml`](../packaging/docker-compose.yml)).
 - Put **[ProxySnare](https://github.com/HusX99/proxysnare)** in front to block Burp Suite, Caido Repeater, `curl`, and API tampering.
 - Need help picking the right combination? Use the bundled AI agent skill at [`skills/vibe-slayer/SKILL.md`](../skills/vibe-slayer/SKILL.md).
 

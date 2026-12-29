@@ -1,7 +1,6 @@
 .git
 .github
 .coderabbit.yaml
-.gitleaks.toml
 .gitattributes
 .gitignore
 .vibeslayer
@@ -19,10 +18,7 @@ assets
 benchmarks
 docs
 packaging
-flake.nix
 skills
-deny.toml
-renovate.json
 *.md
 *.vstmp
 *.vibeslayer.keys.json

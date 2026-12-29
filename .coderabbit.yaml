@@ -54,10 +54,10 @@ reviews:
     - path: "Dockerfile"
       instructions: |
         - Enforce multi-stage `rust:1-alpine3.22` static musl Rust builds (`+crt-static`) copied into `gcr.io/distroless/static-debian12:nonroot` with explicit non-root `USER`, OCI labels, and minimal attack surface.
-    - path: "deny.toml"
+    - path: ".github/deny.toml"
       instructions: |
         - Keep strict supply-chain rules for `[advisories]`, permissive SPDX `[licenses]`, `[bans]` (`wildcards = "deny"`), and crates.io-only `[sources]` without silently weakening security checks.
-    - path: "renovate.json"
+    - path: ".github/renovate.json"
       instructions: |
         - Keep `osvVulnerabilityAlerts: true`, weekly Monday scheduling, and clean grouped PR rules for Cargo, npm, Go, GitHub Actions, and container base images.
   tools:

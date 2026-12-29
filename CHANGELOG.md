@@ -3,6 +3,13 @@
 All notable changes to **VibeSlayer** are documented in this file.
 This project adheres to strict `MAJOR.MINOR.PATCH` Semantic Versioning and is licensed under the **Apache License 2.0**.
 
+## [2.9.3] - 2026-12-28
+
+### Changed
+- **CI Pipeline Speed Optimization:** Disabled LTO/strip/incremental bloat in CI test builds (`CARGO_INCREMENTAL=0`, `CARGO_PROFILE_RELEASE_LTO=off`, `CARGO_PROFILE_RELEASE_OPT_LEVEL=2`, `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16`), added `Swatinem/rust-cache` to `node-and-skills` for `vibeslayer-suite` native binary tests, and set explicit `timeout-minutes` across CI/Security workflows while keeping full LTO intact on shipped release binaries.
+- **Repository Root Cleanup:** Consolidated GitHub community/tooling configs (`CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SECURITY.md`, `deny.toml`, `.gitleaks.toml`, `renovate.json`) and CI scripts (`scripts/ci-contracts.test.js`, `scripts/ci-typecheck.sh`) under `.github/`, moved `docker-compose.yml` to `packaging/docker-compose.yml`, removed unreferenced root files (`action.yml`, `flake.nix`, `examples/`, `benchmarks/package.json`), and pruned stale `.gitattributes`/`.dockerignore` entries.
+- **Modular Agent Skills & Canonical Rename Sync:** Shipped 5 self-contained `agentskills.io` skills (`vibe-slayer`, `vibe-slayer-web`, `vibe-slayer-vault`, `vibe-slayer-3d`, `vibe-slayer-audit-mcp`), synced repository links to `HusX99/VibeSlayer`, removed deprecated `anti-bot` keyword from `vibeslayer-policy-kit/package.json`, and updated default `VEILBREAK_VERSION` to `v2.6.2` in `packaging/docker-compose.yml`.
+
 ## [2.9.2] - 2026-12-27
 
 ### Fixed

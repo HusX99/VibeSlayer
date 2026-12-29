@@ -1,8 +1,8 @@
 # Security Policy
 
-[Back to README](README.md)
+[Back to README](../README.md)
 
-This page explains how VibeSlayer (`v2.9.2`) handles cryptography, what issues are in scope, and what no client-side defense can stop.
+This page explains how VibeSlayer (`v2.9.3`) handles cryptography, what issues are in scope, and what no client-side defense can stop.
 
 ## How cryptography is built
 
@@ -28,7 +28,7 @@ This page explains how VibeSlayer (`v2.9.2`) handles cryptography, what issues a
 
 ## Verifying official releases
 
-Every GitHub Release ships `SHA256SUMS.txt`, a keyless OIDC Cosign bundle (`SHA256SUMS.txt.sigstore.json`), a CycloneDX SBOM (`vibe-slayer-sbom.cdx.json`), and GitHub SLSA build provenance attestations. See [Packaging & Verification](docs/PACKAGING.md#verify-downloads--provenance) for full verification commands.
+Every GitHub Release ships `SHA256SUMS.txt`, a keyless OIDC Cosign bundle (`SHA256SUMS.txt.sigstore.json`), a CycloneDX SBOM (`vibe-slayer-sbom.cdx.json`), and GitHub SLSA build provenance attestations. See [Packaging & Verification](../docs/PACKAGING.md#verify-downloads--provenance) for full verification commands.
 
 ## Reporting a vulnerability & response SLA
 

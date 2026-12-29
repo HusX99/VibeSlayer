@@ -19,6 +19,7 @@ jobs:
   trivy-fs:
     name: Trivy Filesystem & Dependency Scan
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       security-events: write
@@ -80,7 +81,7 @@ jobs:
                   tags.find((t) => blockedSevs.has(t)) ||
                   (blockedSevs.has(sevLabel) ? sevLabel : null) ||
                   (msgMatch ? msgMatch[1].toUpperCase() : null) ||
-                  (res?.level === "error" ? "HIGH/CRITICAL" : null);
+                  (String(res?.level || rules.get(rid)?.defaultConfiguration?.level || "").toLowerCase() === "error" ? "HIGH/CRITICAL" : null);
                 if (matchedSev) {
                   const score = resProps["security-severity"] ?? ruleProps["security-severity"] ?? "n/a";
                   const firstLine = (msg.split(/\r?\n/)[0] || "(no message)").trim();
@@ -99,6 +100,7 @@ jobs:
   gitleaks:
     name: Gitleaks Secret Scan (v8.30.1)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -125,22 +127,23 @@ jobs:
           tar -xzf "$RUNNER_TEMP/gitleaks/gitleaks.tar.gz" -C "$RUNNER_TEMP/gitleaks" gitleaks
           GL="$RUNNER_TEMP/gitleaks/gitleaks"
           "$GL" version
-          "$GL" dir . --no-banner --redact
+          "$GL" dir . --config .github/gitleaks.toml --no-banner --redact
           if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$PR_BASE" ] && [ -n "$PR_HEAD" ] \
              && git cat-file -e "${PR_BASE}^{commit}" 2>/dev/null \
              && git cat-file -e "${PR_HEAD}^{commit}" 2>/dev/null; then
-            "$GL" git . --log-opts="--diff-merges=separate ${PR_BASE}..${PR_HEAD}" --no-banner --redact
+            "$GL" git . --config .github/gitleaks.toml --log-opts="--diff-merges=separate ${PR_BASE}..${PR_HEAD}" --no-banner --redact
           elif [ "$EVENT_NAME" = "push" ] && [ -n "$PUSH_BEFORE" ] \
                && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ] \
                && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
-            "$GL" git . --log-opts="--diff-merges=separate ${PUSH_BEFORE}..${HEAD_SHA}" --no-banner --redact
+            "$GL" git . --config .github/gitleaks.toml --log-opts="--diff-merges=separate ${PUSH_BEFORE}..${HEAD_SHA}" --no-banner --redact
           else
-            "$GL" git . --log-opts="--full-history --all --diff-filter=tuxdb --diff-merges=separate" --no-banner --redact
+            "$GL" git . --config .github/gitleaks.toml --log-opts="--full-history --all --diff-filter=tuxdb --diff-merges=separate" --no-banner --redact
           fi
 
   rust-supply-chain:
     name: Rust, Node.js & Go Supply-Chain Audit
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -151,7 +154,7 @@ jobs:
       - name: Run cargo-deny on workspace (advisories, bans, licenses, sources)
         uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
         with:
-          arguments: --locked
+          arguments: --locked --config .github/deny.toml
           command: check
           command-arguments: advisories bans licenses sources
 
@@ -159,7 +162,7 @@ jobs:
         uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
         with:
           manifest-path: crates/vs-web-wasm/Cargo.toml
-          arguments: --locked
+          arguments: --locked --config .github/deny.toml
           command: check
           command-arguments: advisories bans licenses sources
 

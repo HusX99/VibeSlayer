@@ -13,7 +13,7 @@
 <p>
   <a href="https://github.com/HusX99/VibeSlayer/releases"><img src="assets/badges/version.svg" alt="Release" /></a>
   <a href="https://github.com/HusX99/VibeSlayer/actions/workflows/ci.yml"><img src="https://github.com/HusX99/VibeSlayer/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
-  <a href="SECURITY.md#how-cryptography-is-built"><img src="assets/badges/rust-safe.svg" alt="Core Crates Forbid Unsafe Rust" /></a>
+  <a href=".github/SECURITY.md#how-cryptography-is-built"><img src="assets/badges/rust-safe.svg" alt="Core Crates Forbid Unsafe Rust" /></a>
   <a href="LICENSE"><img src="assets/badges/license.svg" alt="Apache-2.0 License" /></a>
 </p>
 
@@ -135,7 +135,7 @@ The same single binary also includes pre-deploy UX/CSP auditing (`audit-ux`), re
 
 Full REA signal details, archived tool comparisons, and local reproduction commands (`node benchmarks/run-vault-bench.js --size-mb 256`) live in [`docs/vision-and-benchmarks.md`](docs/vision-and-benchmarks.md).
 
-> **Note:** Client-side encryption protects assets at rest and in transit, not against an attacker who controls the browser or host after unlock—keep true secrets and raw 3D geometry on your server. The built-in server (`vs-server`) keeps replay and rate state in memory per process (use a single origin for global single-use token replay protection, and pair with edge rate limiting), and read [SECURITY.md](SECURITY.md) for known limits.
+> **Note:** Client-side encryption protects assets at rest and in transit, not against an attacker who controls the browser or host after unlock—keep true secrets and raw 3D geometry on your server. The built-in server (`vs-server`) keeps replay and rate state in memory per process (use a single origin for global single-use token replay protection, and pair with edge rate limiting), and read [SECURITY.md](.github/SECURITY.md) for known limits.
 
 </details>
 
@@ -190,7 +190,7 @@ npx skills add "HusX99/VibeSlayer"
 - [Threat Model & Boundaries](docs/threat-model-and-benchmarks.md) — What each attacker sees, where secrets belong, and operational limits
 - [Deployment & Proxies](docs/deployment-and-security-proxies.md) — Nginx, Caddy, VeilBreak/ProxySnare fronting, and error troubleshooting
 - [Packaging & Verification](docs/PACKAGING.md) — Install channels, Docker, `systemd`, release signatures, and source builds
-- [Security Policy](SECURITY.md) — Cryptography overview, audit status, known limits, and vulnerability reporting
+- [Security Policy](.github/SECURITY.md) — Cryptography overview, audit status, known limits, and vulnerability reporting
 
 </details>
 

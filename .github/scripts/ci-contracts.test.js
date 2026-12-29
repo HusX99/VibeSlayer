@@ -7,7 +7,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
-const ROOT = path.resolve(__dirname, "..");
+const ROOT = path.resolve(__dirname, "..", "..");
 
 function read(rel) {
   return fs.readFileSync(path.join(ROOT, rel), "utf8");
@@ -172,17 +172,20 @@ test("ci.yml avoids tag trigger storms and preserves parallel cross-platform + n
 
   const polyglot = extractJob(ci, "build-and-test");
   assert.match(polyglot, /name:\s*Linux Polyglot Suite \(Ubuntu\)/);
+  assert.match(polyglot, /timeout-minutes:\s*\d+/);
+  assert.match(polyglot, /CARGO_INCREMENTAL:\s*"0"/);
   assert.match(polyglot, /CARGO_PROFILE_DEV_DEBUG:\s*line-tables-only/);
+  assert.match(polyglot, /CARGO_PROFILE_RELEASE_LTO:\s*"off"/);
   assert.match(polyglot, /components:\s*[^\n]*\brustfmt\b/);
   assert.match(polyglot, /cargo fmt --all -- --check/);
   assert.match(polyglot, /cargo package --locked --list/);
-  assert.match(polyglot, /cargo clippy --locked --workspace --all-targets -- -D warnings/);
+  assert.match(polyglot, /cargo clippy --locked --workspace --all-targets --release -- -D warnings/);
   assert.match(polyglot, /cargo test --locked --workspace --release/);
   assert.match(polyglot, /make -C vibeslayer-native-core all/);
   assert.match(polyglot, /vibeslayer-native-core\/bin\/test_c_sdk/);
   assert.match(
     polyglot,
-    /VIBESLAYER_BIN="\$PWD\/vibeslayer-native-core\/bin\/vibe-slayer" node --test vibeslayer-suite\/test\/auto\.test\.js/,
+    /VIBESLAYER_BIN="\$PWD\/vibeslayer-native-core\/bin\/vibe-slayer" node --test --test-name-pattern "ensureNativeBinary\|native vibe-slayer\|vault corruption" vibeslayer-suite\/test\/auto\.test\.js/,
     "build-and-test must exercise vibeslayer-suite native CLI delegation tests"
   );
   assert.match(polyglot, /-fsanitize=address,undefined/, "build-and-test must run ASan+UBSan on C99 SDK & FFI");
@@ -200,11 +203,14 @@ test("ci.yml avoids tag trigger storms and preserves parallel cross-platform + n
 
   const nodeJob = extractJob(ci, "node-and-skills");
   assert.match(nodeJob, /name:\s*Node\.js, TypeScript & Skill Suite \(Ubuntu\)/);
+  assert.match(nodeJob, /dtolnay\/rust-toolchain@[0-9a-f]{40}/);
+  assert.match(nodeJob, /Swatinem\/rust-cache@[0-9a-f]{40}/);
+  assert.match(nodeJob, /CARGO_PROFILE_RELEASE_LTO:\s*"off"/);
   assert.match(nodeJob, /node-version:\s*"20"/);
   assert.match(nodeJob, /node-version:\s*"22"/);
   assert.match(nodeJob, /npm pack --dry-run/);
-  assert.match(nodeJob, /bash scripts\/ci-typecheck\.sh/);
-  assert.match(nodeJob, /node --test scripts\/ci-contracts\.test\.js/);
+  assert.match(nodeJob, /bash \.github\/scripts\/ci-typecheck\.sh/);
+  assert.match(nodeJob, /node --test \.github\/scripts\/ci-contracts\.test\.js/);
 
   const win = extractJob(ci, "windows-check");
   assert.match(win, /windows-2025/);
@@ -221,6 +227,25 @@ test("ci.yml avoids tag trigger storms and preserves parallel cross-platform + n
 test("release.yml enforces preflight, full-LTO shipped binaries, ordered dual-arch Trivy scans, and pre-promotion SLSA attestation", () => {
   const rel = read(".github/workflows/release.yml");
   assert.ok(extractJob(rel, "preflight").includes("Cargo.toml"));
+  for (const jobId of [
+    "preflight",
+    "validate",
+    "build-musl",
+    "build-linux-gnu",
+    "build-desktop",
+    "package-linux",
+    "release",
+    "publish-oci",
+    "sync-taps",
+    "publish-aur",
+    "publish-winget",
+    "publish-crates",
+    "publish-npm",
+    "release-summary",
+  ]) {
+    assert.match(extractJob(rel, jobId), /timeout-minutes:\s*\d+/, `release.yml ${jobId} must set timeout-minutes`);
+  }
+  assert.match(read(".github/workflows/scorecard.yml"), /timeout-minutes:\s*\d+/, "scorecard.yml must set timeout-minutes");
 
   const oci = extractJob(rel, "publish-oci");
   assert.match(oci, /^\s+needs:\s*\[release\]/m, "publish-oci must depend strictly on release");
@@ -378,11 +403,22 @@ test("security.yml runs single-pass Trivy SARIF HIGH,CRITICAL gate, Gitleaks his
   assert.match(trivy, /ignore-unfixed:\s*true/);
   assert.match(trivy, /Enforce HIGH,CRITICAL gate from single-pass SARIF/);
   assert.match(trivy, /"HIGH",\s*"CRITICAL"/);
-  assert.match(trivy, /res\?\.level === "error"/);
+  assert.match(trivy, /String\(res\?\.level \|\| rules\.get\(rid\)\?\.defaultConfiguration\?\.level \|\| ""\)\.toLowerCase\(\) === "error"/);
   assert.match(sec, /gitleaks_8\.30\.1_linux_x64\.tar\.gz/);
   assert.match(sec, /--full-history --all/);
+  const gitleaksJob = extractJob(sec, "gitleaks");
+  const glCalls = [...gitleaksJob.matchAll(/"\$GL"\s+(?:dir|git)\b[^\n]*/g)].map((m) => m[0]);
+  assert.equal(glCalls.length, 4, "security.yml gitleaks must run 1 dir + 3 git branches");
+  for (const call of glCalls) {
+    assert.ok(call.includes("--config .github/gitleaks.toml"), `gitleaks command missing --config .github/gitleaks.toml: ${call}`);
+  }
 
   const supply = extractJob(sec, "rust-supply-chain");
+  const denySteps = extractStepsUsing(supply, "EmbarkStudios/cargo-deny-action@");
+  assert.equal(denySteps.length, 2, "rust-supply-chain must run cargo-deny on workspace and vs-web-wasm");
+  for (const step of denySteps) {
+    assert.match(step, /arguments:\s*--locked --config \.github\/deny\.toml/, "cargo-deny step must pass --locked --config .github/deny.toml");
+  }
   assert.match(supply, /manifest-path:\s*crates\/vs-web-wasm\/Cargo\.toml/);
   assert.match(supply, /Verify JS SDK packages maintain zero runtime dependencies/);
   assert.match(supply, /vibeslayer-suite\/package\.json/);
@@ -453,9 +489,9 @@ test("Makefile builds CLI + vs-ffi in a single pass with portable Make syntax an
   }
 });
 
-test("scripts/ci-typecheck.sh passes bash -n and runs all 3 TypeScript suites in parallel with EXIT cleanup", () => {
-  const scriptPath = path.join(ROOT, "scripts", "ci-typecheck.sh");
-  const text = read("scripts/ci-typecheck.sh");
+test(".github/scripts/ci-typecheck.sh passes bash -n and runs all 3 TypeScript suites in parallel with EXIT cleanup", () => {
+  const scriptPath = path.join(ROOT, ".github", "scripts", "ci-typecheck.sh");
+  const text = read(".github/scripts/ci-typecheck.sh");
   execFileSync("bash", ["-n", scriptPath], { stdio: "pipe" });
   assert.match(text, /--prefer-offline/);
   assert.match(text, /trap cleanup EXIT/);
@@ -465,7 +501,7 @@ test("scripts/ci-typecheck.sh passes bash -n and runs all 3 TypeScript suites in
   assert.match(text, /wait "\$pid"/);
 });
 
-test("Workspace manifests, Dockerfiles, flake.nix, JS SDKs, and CHANGELOG stay in 100% SemVer lockstep", () => {
+test("Workspace manifests, Dockerfiles, compose file, JS SDKs, and CHANGELOG stay in 100% SemVer lockstep", () => {
   const rootCargo = read("Cargo.toml");
   const verMatch = rootCargo.match(/^version = "([0-9]+\.[0-9]+\.[0-9]+)"/m);
   assert.ok(verMatch, "Root Cargo.toml must declare strict MAJOR.MINOR.PATCH version");
@@ -481,14 +517,23 @@ test("Workspace manifests, Dockerfiles, flake.nix, JS SDKs, and CHANGELOG stay i
 
   assert.ok(read("Dockerfile").includes(`ARG VERSION="${ver}"`), "Dockerfile version drift");
   assert.ok(read("packaging/Dockerfile.oci").includes(`ARG VERSION="${ver}"`), "packaging/Dockerfile.oci version drift");
-  assert.ok(read("flake.nix").includes(`version = "${ver}";`), "flake.nix version drift");
-  assert.ok(read("docker-compose.yml").includes(`VIBESLAYER_VERSION:-v${ver}`), "docker-compose.yml version drift");
+  const compose = read("packaging/docker-compose.yml");
+  assert.ok(compose.includes(`VIBESLAYER_VERSION:-v${ver}`), "packaging/docker-compose.yml version drift");
+  assert.doesNotMatch(
+    compose,
+    /^\s*-\s*\.\/site\.vsweb:\/srv\/site\.vsweb:ro\b/m,
+    "packaging/docker-compose.yml must resolve site.vsweb relative to packaging/ (../site.vsweb), not ./site.vsweb"
+  );
+  assert.ok(
+    compose.includes("${VS_BUNDLE_PATH:-../site.vsweb}:/srv/site.vsweb:ro"),
+    "packaging/docker-compose.yml must mount ${VS_BUNDLE_PATH:-../site.vsweb}:/srv/site.vsweb:ro"
+  );
   assert.ok(read("vibeslayer-policy-kit/src/index.js").includes(`VERSION: "${ver}"`), "vibeslayer-policy-kit/src/index.js version drift");
   assert.ok(read("vibeslayer-suite/src/core/authority.js").includes(`VERSION: "${ver}"`), "vibeslayer-suite/src/core/authority.js version drift");
   const escapedVer = ver.replace(/\./g, "\\.");
   const exactDocVerRe = new RegExp(`\\(\`v${escapedVer}\`\\)`);
-  assert.match(read("SECURITY.md"), exactDocVerRe, "SECURITY.md version drift");
-  assert.doesNotMatch(`(\`v${ver}0\`)`, exactDocVerRe, "SECURITY.md version matcher must reject prefix-only matches");
+  assert.match(read(".github/SECURITY.md"), exactDocVerRe, ".github/SECURITY.md version drift");
+  assert.doesNotMatch(`(\`v${ver}0\`)`, exactDocVerRe, ".github/SECURITY.md version matcher must reject prefix-only matches");
   assert.match(read("docs/cli-and-configuration.md"), exactDocVerRe, "docs/cli-and-configuration.md version drift");
   for (const pkgReadme of [
     "vibeslayer-native-core/README.md",
@@ -530,11 +575,9 @@ test("Workspace manifests, Dockerfiles, flake.nix, JS SDKs, and CHANGELOG stay i
   assert.ok(Array.isArray(benchResults.vault_stream) && benchResults.vault_stream.length >= 2, "benchmarks/results.json must record live vault_stream measurements");
 });
 
-test("Packaging templates, systemd unit, benchmark harness, OSS trust baseline, examples, and composite action.yml enforce zero-drift security contracts", () => {
+test("Packaging templates, systemd unit, benchmark harness, OSS trust baseline, and clean root layout enforce zero-drift security contracts", () => {
   execFileSync("bash", ["-n", path.join(ROOT, "packaging", "aur", "PKGBUILD")], { stdio: "pipe" });
-  execFileSync("bash", ["-n", path.join(ROOT, "examples", "vault-roundtrip.sh")], { stdio: "pipe" });
   execFileSync(process.execPath, ["--check", path.join(ROOT, "benchmarks", "run-vault-bench.js")], { stdio: "pipe" });
-  execFileSync(process.execPath, [path.join(ROOT, "examples", "api-policy-gateway.js")], { stdio: "pipe" });
 
   const systemdUnit = read("packaging/systemd/vibe-slayer@.service");
   for (const directive of [
@@ -563,39 +606,45 @@ test("Packaging templates, systemd unit, benchmark harness, OSS trust baseline, 
   assert.ok(pkgDoc.includes("gh attestation verify"), "docs/PACKAGING.md must document SLSA attestation verification");
 
   for (const requiredFile of [
-    "CONTRIBUTING.md",
-    "CODE_OF_CONDUCT.md",
+    ".github/CONTRIBUTING.md",
+    ".github/CODE_OF_CONDUCT.md",
+    ".github/SECURITY.md",
+    ".github/deny.toml",
+    ".github/gitleaks.toml",
+    ".github/renovate.json",
     ".github/PULL_REQUEST_TEMPLATE.md",
     ".github/ISSUE_TEMPLATE/bug_report.yml",
     ".github/ISSUE_TEMPLATE/feature_request.yml",
     ".github/ISSUE_TEMPLATE/config.yml",
     ".github/workflows/scorecard.yml",
-    "action.yml",
+    "packaging/docker-compose.yml",
   ]) {
     assert.equal(fs.existsSync(path.join(ROOT, requiredFile)), true, `Missing OSS baseline file: ${requiredFile}`);
   }
+  for (const removedRoot of [
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md",
+    "SECURITY.md",
+    "deny.toml",
+    ".gitleaks.toml",
+    "renovate.json",
+    "docker-compose.yml",
+    "flake.nix",
+    "action.yml",
+    "examples",
+    "scripts",
+    "benchmarks/package.json",
+  ]) {
+    assert.equal(fs.existsSync(path.join(ROOT, removedRoot)), false, `Removed root clutter must stay absent: ${removedRoot}`);
+  }
 
-  const secDoc = read("SECURITY.md");
-  assert.match(secDoc, /72 hours/i, "SECURITY.md must publish a vulnerability response SLA");
-  assert.ok(secDoc.includes("docs/PACKAGING.md#verify-downloads--provenance"), "SECURITY.md must link to canonical release verification commands in docs/PACKAGING.md");
+  const secDoc = read(".github/SECURITY.md");
+  assert.match(secDoc, /72 hours/i, ".github/SECURITY.md must publish a vulnerability response SLA");
+  assert.ok(secDoc.includes("../docs/PACKAGING.md#verify-downloads--provenance"), ".github/SECURITY.md must link to canonical release verification commands in docs/PACKAGING.md");
 
   const scorecard = read(".github/workflows/scorecard.yml");
   assert.match(scorecard, /ossf\/scorecard-action@[0-9a-f]{40}/);
   assert.match(scorecard, /github\/codeql-action\/upload-sarif@[0-9a-f]{40}/);
-
-  const action = read("action.yml");
-  assert.match(action, /using:\s*["']?composite["']?/);
-  assert.ok(action.includes("SHA256SUMS.txt"), "action.yml must verify SHA256SUMS.txt");
-  assert.ok(action.includes("--proto '=https' --proto-redir '=https' --tlsv1.2"), "action.yml must enforce HTTPS TLS 1.2+ including redirects");
-  assert.ok(action.includes("cygpath"), "action.yml must normalize Windows paths via cygpath");
-  assert.match(action, /\^v\[0-9\]\+\\\.\[0-9\]\+\\\.\[0-9\]\+\$/);
-  const runIdx = action.indexOf("run: |");
-  assert.ok(runIdx !== -1, "action.yml must contain a run block");
-  assert.doesNotMatch(
-    action.slice(runIdx),
-    /\$\{\{/,
-    "action.yml must route all expressions via env:, never directly inside run:"
-  );
 });
 
 test("Agent Skills conform to agentskills.io specification, stay modular, and README exposes one-command install", () => {

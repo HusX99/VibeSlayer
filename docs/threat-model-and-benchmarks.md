@@ -1,6 +1,6 @@
 # Threat Model & Security Boundaries
 
-[Back to README](../README.md) | [Security Policy](../SECURITY.md) | [Websites & Web Components](./web-and-web-components.md) | [3D Streaming](./3d-shield-and-stream.md) | [Vision & Benchmarks](./vision-and-benchmarks.md)
+[Back to README](../README.md) | [Security Policy](../.github/SECURITY.md) | [Websites & Web Components](./web-and-web-components.md) | [3D Streaming](./3d-shield-and-stream.md) | [Vision & Benchmarks](./vision-and-benchmarks.md)
 
 This page is the canonical reference for what VibeSlayer stops, when to pair it with [VeilBreak](https://github.com/HusX99/veilbreak) and [ProxySnare](https://github.com/HusX99/proxysnare), and where client-side protection ends. For throughput figures, REA benchmarks, and tool comparisons, see [Vision & Benchmarks](./vision-and-benchmarks.md).
 
@@ -30,4 +30,4 @@ Keep this rule simple:
 5. **3D watermark limits:** `trace-3d` survives moderate crops, scaling, and normal JPEG recompression, but heavy blurring, extreme downscaling, or painting over the image will reduce recovery confidence.
 6. **Client-side & native Reference Kit boundary:** No client-side tool can make JavaScript, native binaries, or local pixels mathematically unreadable to an attacker who owns the device and holds a valid lease key during an authorized session (for example, the `vibeslayer-suite` native Reference Kit's live `PF_X` code hash stops binary patching and breakpoint injection, not offline decryption by someone who already has the unmodified binary and lease key).
 
-For vulnerability reporting and cryptographic invariants, see [SECURITY.md](../SECURITY.md). For full build and test verification commands, see [Vaults & Multi-Language SDKs](./native-binaries-and-sdks.md#5-build-and-verification-commands).
+For vulnerability reporting and cryptographic invariants, see [SECURITY.md](../.github/SECURITY.md). For full build and test verification commands, see [Vaults & Multi-Language SDKs](./native-binaries-and-sdks.md#5-build-and-verification-commands).

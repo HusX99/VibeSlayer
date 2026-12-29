@@ -1,6 +1,6 @@
 {
   "name": "vibeslayer-policy-kit",
-  "version": "2.9.2",
+  "version": "2.9.3",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -22,7 +22,6 @@
     "policy-gateway",
     "ai-security",
     "anti-scraping",
-    "anti-bot",
     "aes-gcm",
     "typescript"
   ],
