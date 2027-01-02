@@ -22,7 +22,7 @@ Every tagged GitHub Release (`v*`) publishes reproducible, signed binaries, nati
 Verify checksums, keyless OIDC Cosign signatures, and SLSA build provenance from [GitHub Releases](https://github.com/HusX99/VibeSlayer/releases):
 
 ```bash
-VER="2.9.3"
+VER="2.9.4"
 
 # Verify archive checksums (Linux or macOS)
 if command -v sha256sum >/dev/null; then sha256sum --ignore-missing -c "SHA256SUMS.txt"; else shasum -a 256 --ignore-missing -c "SHA256SUMS.txt"; fi

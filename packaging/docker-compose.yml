@@ -14,7 +14,7 @@
 
 services:
   vibe-slayer:
-    image: ghcr.io/husx99/vibe-slayer:${VIBESLAYER_VERSION:-v2.9.3}
+    image: ghcr.io/husx99/vibe-slayer:${VIBESLAYER_VERSION:-v2.9.4}
     read_only: true
     security_opt:
       - no-new-privileges:true

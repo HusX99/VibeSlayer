@@ -3,6 +3,11 @@
 All notable changes to **VibeSlayer** are documented in this file.
 This project adheres to strict `MAJOR.MINOR.PATCH` Semantic Versioning and is licensed under the **Apache License 2.0**.
 
+## [2.9.4] - 2027-01-02
+
+### Changed
+- **Official Brand Logo Sync (`README.md`, `assets/vibeslayer-hero-{dark,light}.svg`):** Updated the repository hero emblem to the official VibeSlayer emblem (`264x264` SVG canvas rendered at `width="264"` to preserve native 1:1 `220x220` emblem pixels, dark-mode separation glow, and `prefers-reduced-motion` support).
+
 ## [2.9.3] - 2026-12-28
 
 ### Changed

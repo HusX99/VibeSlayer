@@ -3,7 +3,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/vibeslayer-hero-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="assets/vibeslayer-hero-light.svg" />
-  <img src="assets/vibeslayer-hero-light.svg" alt="VibeSlayer" width="280" />
+  <img src="assets/vibeslayer-hero-light.svg" alt="VibeSlayer" width="264" />
 </picture>
 
 <h1>VibeSlayer</h1>

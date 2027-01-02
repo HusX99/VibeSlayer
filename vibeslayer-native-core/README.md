@@ -1,4 +1,4 @@
-# `vibeslayer-native-core` (`v2.9.3`)
+# `vibeslayer-native-core` (`v2.9.4`)
 
 [Back to README](../README.md) | [Native Binaries & SDKs](../docs/native-binaries-and-sdks.md) | [Security Policy](../.github/SECURITY.md)
 
